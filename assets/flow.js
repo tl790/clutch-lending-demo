@@ -1,0 +1,115 @@
+// Runs every frozen screen: buttons, tabs, typed amounts, chosen terms, dates and keys. No server calls.
+(function () {
+  var D = window.DEMO, R = window.REPLAY, P = D.person, REC = D.rec, L = D.lanes[R.lane], KEY = 'lending-' + D.key;
+  var top = null; try { if (window.parent !== window && window.parent.REPLAY_SCREEN) top = window.parent; } catch (e) { /* other origin */ }
+  var load = function () { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  var st = load(); st.f = st.f || {}; st.pos = st.pos || {}; st.t0 = st.t0 || Date.now();
+  var save = function () { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode */ } };
+  var idx = L.findIndex(function (s) { return s.name === R.name; }), side = idx < 0; if (!side) st.pos[R.lane] = idx; var pos = side ? st.pos[R.lane] || 0 : idx, me = side ? null : L[idx], cur = L[pos];
+  var $ = function (q, r) { return Array.prototype.slice.call((r || document).querySelectorAll(q)); }, text = function (e) { return (e.textContent || '').replace(/\s+/g, ' ').trim(); };
+  var how = st.how; st.how = ''; var leaving = false;
+  var go = function (file, by) { if (!file || leaving) return; leaving = true; st.how = by || 'click'; st.from = R.url; st.y = window.scrollY; save(); location.href = new URL(file, location.href).href; };
+  var STAFF = '../staff/', online = function () { var v = st.view || 'desktop'; if (top && top.REPLAY_VIEW) v = top.REPLAY_VIEW(); return '../' + v + '/'; };
+
+  var leaf = function (root, rx) { var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) if (rx.test(n.nodeValue)) return n; };
+
+  // ---- Figures: everything that follows from the amount, term and rate ----
+  var pmt = function (a, r, n) { r /= 12; return a * r / (1 - Math.pow(1 + r, -n)); }, cents = function (x) { return Math.round(x * 100) / 100; };
+  var usd = function (x, d) { return '$' + Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }, pct = function (x) { return (x * 100).toFixed(2) + '%'; };
+  var figures = function (a, n, r) { var p = cents(pmt(a, r, n)), up = Math.ceil(p), tot = cents(p * n), b = P.debt + P.housing, after = b + up, yr = P.income * 12;
+    return [usd(a, 0), usd(a, 2), usd(p, 2), usd(up, 2), usd(tot, 2), usd(cents(tot - a), 2), usd(13400 + a, 0), usd(1550 + a, 0), usd(after, 0), usd(P.income - after, 0), pct(after / P.income), pct(up / P.income), pct((1550 + a) / yr), n + 'mo', n + ' months', pct(r)]; };
+  var changed = REC.amount && (st.amount && st.amount !== REC.amount || st.months && st.months !== REC.months);
+  var amount = function () { return st.amount || REC.amount; }, months = function () { return st.months || REC.months; }, rate = function () { return st.apr || REC.apr; };
+  var addMonths = function (d, n) { var x = new Date(d.getFullYear(), d.getMonth() + n, 1), last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); x.setDate(Math.min(d.getDate(), last)); return x; };
+  var day0 = (function () { var a = D.day[R.lane].split('-'); return new Date(+a[0], a[1] - 1, +a[2]); })(), today = (function () { var n = new Date(st.t0); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
+  var MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '), two = function (n) { return (n < 10 ? '0' : '') + n; };
+  // Dates near the recording day move to today; first payment and maturity are counted again from today.
+  var move = function (d) { var off = Math.round((d - day0) / 864e5); if (Math.abs(off) <= 12) return new Date(today.getFullYear(), today.getMonth(), today.getDate() + off); if (off > 12 && !P.fixedDates) { var k = (d.getFullYear() - day0.getFullYear()) * 12 + d.getMonth() - day0.getMonth(); if (addMonths(day0, k).getTime() === d.getTime()) return addMonths(today, changed && k === REC.months ? months() : k); } return null; };
+  var dates = function (s) { return s.replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})\b/g, function (m, a, b, y) { var d = move(new Date(y.length === 2 ? 2000 + +y : +y, a - 1, +b)); return d ? two(d.getMonth() + 1) + '/' + two(d.getDate()) + '/' + (y.length === 2 ? String(d.getFullYear()).slice(2) : d.getFullYear()) : m; })
+    .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4})/g, function (m, a, b, y) { var d = move(new Date(+y, MON.indexOf(a), +b)); return d ? MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() : m; })
+    .replace(/\b(\d{1,2}):(\d\d)( ?)(AM|PM)\b/g, function (m, h, n, sp, ap) { var at = (h % 12 + (ap === 'PM' ? 12 : 0)) * 60 + +n - D.minute[R.lane], now = new Date(st.t0), t = ((now.getHours() * 60 + now.getMinutes() + at) % 1440 + 1440) % 1440, H = Math.floor(t / 60); return (H % 12 || 12) + ':' + two(t % 60) + sp + (H < 12 ? 'AM' : 'PM'); }); };
+  var swaps = (function () { var o = {}; if (R.lane !== 'staff' && R.name !== 'status') return o; if (changed) { var a = figures(REC.amount, REC.months, REC.apr), b = figures(amount(), months(), rate()); a.forEach(function (x, i) { if (x !== b[i] && !(x in o)) o[x] = b[i]; }); } if (st.purpose && REC.purpose && st.purpose !== REC.purpose) o[REC.purpose] = st.purpose; return o; })();
+  var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }, list = Object.keys(swaps).sort(function (a, b) { return b.length - a.length; }), RX = list.length ? new RegExp('(^|[^\\d,.$\\w])(' + list.map(esc).join('|') + ')(?![\\d\\w]|[,.]\\d)', 'g') : null;
+  var rewrite = function (s) { s = dates(s); return RX ? s.replace(RX, function (m, a, b) { return a + swaps[b]; }) : s; };
+  (function () { var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.parentNode.nodeName === 'SCRIPT' ? 2 : 1; } }), n; while ((n = w.nextNode())) if (/\d|[A-Z]/.test(n.nodeValue)) { var v = rewrite(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    if (R.lane === 'staff') $('input[value]').forEach(function (e) { var v = rewrite(e.value); if (v !== e.value) e.value = v; }); })();
+
+  if (changed && R.lane === 'staff') $('[data-testid=label-value-pair-form-field]').forEach(function (e) { if (/^number of payments/i.test(text(e))) { var n = leaf(e, new RegExp('^\\s*' + REC.months + '\\s*$')); if (n) n.nodeValue = months(); } });
+
+  // ---- Loan amount and terms (online) ----
+  var amt = document.querySelector('input[name="loan.amount"], input#amount, input[name=amount]'), parse = function (s) { return +String(s).replace(/[^\d.]/g, '') || 0; };
+  var cardOf = function (e) { while (e && e !== document.body) { var t = text(e); if (/\$[\d,.]+ ?\/ ?month/i.test(t) && /\d+ months/.test(t)) return (t.match(/\d+ months/g) || []).length === 1 ? e : null; e = e.parentElement; } return null; };
+  var terms = R.lane === 'staff' ? [] : $('*').filter(function (e) { return !e.children.length && /^\d+ months$/.test(text(e)); }).map(function (e) { var c = cardOf(e); while (c && c.parentElement && cardOf(c.parentElement) === c.parentElement) c = c.parentElement; return c && { el: c, n: parseInt(text(e), 10), r: parse((text(c).match(/([\d.]+)%/) || [])[1]) / 100 }; }).filter(Boolean);
+  var reprice = function () { var a = amount(); if (!a) return; terms.forEach(function (t) { var n = leaf(t.el, /\$[\d,]+/); if (n) n.nodeValue = n.nodeValue.replace(/\$[\d,]+(\.\d+)?/, function () { return usd(cents(pmt(a, t.r, t.n)), 2); }); }); };
+  var thumb = document.querySelector('[role=slider]'), slide = function () { if (!thumb) return; var lo = +thumb.getAttribute('aria-valuemin'), hi = +thumb.getAttribute('aria-valuemax'), p = Math.min(1, Math.max(0, (amount() - lo) / (hi - lo))); thumb.parentElement.style.left = 'calc(' + p * 100 + '% + ' + (0.5 - p) * 24 + 'px)'; var bar = document.querySelector('[class*="Sliderstyled__Range"]'); if (bar) bar.style.right = (1 - p) * 100 + '%'; };
+  var setAmount = function (a, typing) { st.amount = a; save(); if (amt) amt.value = a ? a.toLocaleString('en-US').replace(/^/, amt.dataset.d ? '$' : '') : ''; if (a) { reprice(); slide(); } };
+  // Two options trade looks: the recorded choice hands its highlight to the one picked.
+  var trade = function (a, b) { if (!a || !b || a === b) return; ['class', 'style', 'data-state', 'aria-checked', 'tabindex'].forEach(function (k) { var x = a.getAttribute(k), y = b.getAttribute(k); y === null ? a.removeAttribute(k) : a.setAttribute(k, y); x === null ? b.removeAttribute(k) : b.setAttribute(k, x); });
+    if (/^(svg|SVG)$/.test(a.tagName) || a.dataset.testid === 'selectable-list-control') { var h = a.innerHTML; a.innerHTML = b.innerHTML; b.innerHTML = h; return; } if (a.tagName === 'INPUT') { var c = a.checked; a.checked = b.checked; b.checked = c; } for (var i = 0; i < Math.min(a.children.length, b.children.length); i++) trade(a.children[i], b.children[i]); };
+  var shown = REC.months, mark = function (n) { var a = terms.filter(function (t) { return t.n === shown; })[0], b = terms.filter(function (t) { return t.n === n; })[0]; if (a && b) { trade(a.el, b.el); shown = n; } };
+  var picked = L.filter(function (s) { return /^(amount|loan)-picked$/.test(s.name); })[0], onPicked = /-picked$/.test(R.name);
+  var purposes = R.lane !== 'staff' && /^purpose/.test(R.name) ? $('[role=radio]') : [], shownP = REC.purpose, markP = function (t) { var f = function (x) { return purposes.filter(function (e) { return text(e) === x; })[0]; }; if (f(t)) { trade(f(shownP), f(t)); shownP = t; } };
+  if (terms.length || amt) { if (amt && /^\$/.test(amt.value)) amt.dataset.d = 1; if (st.amount && amt && amt.value) setAmount(st.amount); if (onPicked && st.months) mark(st.months); }
+  if (/^purpose-picked$/.test(R.name) && st.purpose) markP(st.purpose);
+
+  // ---- Other fields keep what was typed ----
+  var fields = $('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea').filter(function (e) { return e !== amt; });
+  fields.forEach(function (e, i) { var v = (st.f[R.name] || {})[i]; if (v != null && R.lane !== 'staff') e.value = v; e.addEventListener('input', function () { (st.f[R.name] = st.f[R.name] || {})[i] = e.value; save(); }); });
+  if (amt) amt.addEventListener('input', function () { setAmount(Math.min(parse(amt.value), 250000)); });
+  if (thumb) { var root = thumb.closest('[class*="Sliderstyled__Root"]') || thumb.parentElement.parentElement, drag = function (e) { var b = root.getBoundingClientRect(), lo = +thumb.getAttribute('aria-valuemin'), hi = +thumb.getAttribute('aria-valuemax'); setAmount(Math.round((lo + Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)) * (hi - lo)) / 100) * 100); }; root.style.touchAction = 'none';
+    root.addEventListener('pointerdown', function (e) { e.preventDefault(); drag(e); var mv = function (x) { drag(x); }, up = function () { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); }); }
+
+  // ---- Moving on ----
+  var quiet = function (s) { return s.auto || s.menu; };
+  var forward = function (arrow) { if (side) return go(cur.file, arrow ? 'arrow' : 'click'); var i = idx + 1; if (arrow) while (L[i] && L[i].menu) i++; if (L[i]) return go(L[i].file, arrow ? 'arrow' : 'click'); if (R.lane !== 'staff') go(STAFF + D.lanes.staff[0].file, 'arrow'); };
+  var back = function () { if (side) return go(cur.file, 'arrow'); var i = idx - 1; while (L[i] && quiet(L[i])) i--; if (L[i]) return go(L[i].file, 'arrow'); if (R.lane === 'staff') { var o = D.lanes[online().slice(3, -1)]; go(online() + o[o.length - 1].file, 'arrow'); } };
+  var leaveDialog = function () { if (/^preview-/.test(R.name) && st.ret) return go(st.ret); if (side) return go(cur.file); var i = idx; while (i > 0 && L[i].dialog) i--; if (i !== idx) go(L[i].file); };
+  var openTab = function (t) { var phase = cur.phase, j = pos + 1; while (L[j] && (L[j].tab === cur.tab || L[j].auto)) j++; if (L[j] && L[j].tab === t && t !== 'queue' && !L[pos].dialog) return go(L[j].file); if (cur.tab === t) return go(cur.file); var f = D.sides[phase + '-' + t]; if (f) go(f); };
+  var tabOf = function (u) { if (/\/applications\/loans/.test(u)) return 'queue'; var m = u.match(/\/loans\/application\/[^/]+\/([^?]+)(\?.*)?/); if (!m) return null; if (/tasks|requirements/.test(m[2] || '')) return 'tasks'; if (/history/.test(m[2] || '')) return 'history'; return D.tabs[m[1]] || null; };
+  document.addEventListener('click', function (e) {
+    var t = e.target, link = t.closest('a[href]'); if (t.closest('[data-replay-own]')) return; if (link) e.preventDefault(); if (t.closest('[role=slider], [class*="Sliderstyled"]')) return;
+    var term = terms.filter(function (x) { return x.el.contains(t); })[0]; if (term) { e.preventDefault(); st.months = term.n; st.apr = term.r; save(); return onPicked ? mark(term.n) : picked && go(picked.file); }
+    var opt = purposes.filter(function (x) { return x.contains(t); })[0]; if (opt) { st.purpose = text(opt); save(); return R.name === 'purpose' ? forward() : markP(st.purpose); }
+    var nx = document.querySelector('[data-replay-next]'), zone = nx && nx.matches('input, textarea, [role=combobox]') ? nx.closest('[data-has-value]') || nx.parentElement : nx; if (t.closest('[data-replay-next]') || zone && zone.contains(t)) return forward();
+    if (R.fill && t.closest('input, select, textarea, [role=combobox], [role=button], label, [class*="control"]')) return forward();
+    if (link && R.lane === 'staff') { var k = tabOf(link.getAttribute('href')); if (k) return openTab(k); }
+    var b = t.closest('button, [role=button], [role=tab], [role=menuitem]'); if (!b) return; var n = text(b), aria = b.getAttribute('aria-label') || '';
+    if (/^(close|cancel|not now|no, .*)$/i.test(n || aria) || /close/i.test(aria)) return leaveDialog();
+    if (/^View/.test(aria)) { var row = b; while (row !== document.body && !/\.pdf/.test(text(row))) row = row.parentElement; var at = aria + ' ' + (text(row).match(/^.*?\.pdf/) || [''])[0], pv = [[/agreement/i, 'agreement'], [/settlement/i, 'settlement'], [/score/i, 'score'], [/application/i, 'application']].filter(function (x) { return x[0].test(at); })[0]; if (pv && D.sides['preview-' + pv[1]]) { st.ret = R.file; save(); return go(D.sides['preview-' + pv[1]]); } }
+    if (R.lane === 'staff') { if (/tab/.test(b.getAttribute('role') || '') || b.closest('nav')) { var T = { Tasks: 'tasks', Requirements: 'tasks', Comments: 'comments', History: 'history', 'Credit details': 'credit', Tradelines: 'tradelines', Membership: 'membership' }[n.replace(/[\d()]+$/, '').trim()]; if (T) return openTab(T); }
+      if (/^generate docs$/i.test(n) && cur.phase === 'prep' && D.sides['prep-blocked'] && pos < L.findIndex(function (s) { return s.name === 'closer-done'; })) return go(D.sides['prep-blocked']);
+      for (var j = pos; j < Math.min(pos + 8, L.length - 1); j++) if (L[j].next && L[j].next === n && !L[j].dialog) return go(L[j + 1].file); }
+    else if (/^(back|go back)$/i.test(aria || n)) { var i = idx; while (i > 0 && L[i].url === R.url) i--; if (i !== idx) go(L[i].file); }
+  }, true);
+  document.addEventListener('submit', function (e) { e.preventDefault(); }, true);
+  // Typing on a blank form fills it, the same as clicking into it.
+  document.addEventListener('focusin', function (e) { if (R.fill && ready && e.target.matches('input, select, textarea, [role=combobox]')) forward(); });
+
+  // ---- Keys (the same set as the account opening demo) ----
+  var typing = function () { var a = document.activeElement; return a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || a.tagName === 'INPUT' && !/checkbox|radio/.test(a.type)); };
+  window.REPLAY_NAV = function (d) { if (d < 0) back(); else forward(true); };
+  window.REPLAY_SWITCH = function (pair) { var to = pair === 'br' ? STAFF + D.lanes.staff[st.pos.staff || 0].file : pair === 'oa' ? online() + (D.lanes[online().slice(3, -1)][st.pos[online().slice(3, -1)] || 0]).file : null; if (!to || pair === 'br' && R.lane === 'staff' || pair === 'oa' && R.lane !== 'staff') return;
+    var t = document.createElement('div'); t.setAttribute('role', 'status'); t.textContent = 'Switching to ' + (pair === 'br' ? 'Branch portal' : 'Online application'); t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:2147483001;padding:12px 20px;border-radius:999px;background:rgb(16 24 40 / 92%);color:#fff;font:600 15px/1.3 system-ui,sans-serif;white-space:nowrap'; document.body.appendChild(t); setTimeout(function () { go(to, 'arrow'); }, 600); };
+  window.REPLAY_LIBRARY = function () { if (!window.confirm('Return to the demo library? Your place in this demo will be lost.')) return; try { sessionStorage.removeItem(KEY); } catch (e) { /* private mode */ } var u = new URL('../../index.html', location.href).href; if (top) top.location.href = u; else location.href = u; };
+  window.REPLAY_SNAPSHOT = function () { return { name: R.name, file: R.file }; };
+  window.REPLAY_SHORTCUTS = function () { return [{ title: 'Move through the demo', items: [{ keys: ['→'], label: 'Next screen' }, { keys: ['←'], label: 'Previous screen' }] }, { title: 'Jump', items: [{ keys: ['B', 'R'], then: true, label: 'Branch portal (staff)' }, { keys: ['O', 'A'], then: true, label: 'Online application' }] }, { title: 'Demo controls', items: [{ keys: ['\\'], label: 'Switch desktop / phone' }, { keys: ['H'], label: 'Show or hide the previous / next bar' }, { keys: ['G', 'L'], then: true, label: 'Back to the demo library' }] }, { title: 'Help', items: [{ keys: ['?'], label: 'Hold to show this list' }] }]; };
+  var first = '', at = 0; document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') return leaveDialog(); if (e.altKey || e.metaKey || e.ctrlKey) return; if (e.key === 'Enter' && typing() && !R.fill) { var nx = document.querySelector('[data-replay-next]'); if (nx && /BUTTON/.test(nx.tagName)) { e.preventDefault(); return forward(); } }
+    if (typing() && !(/^Arrow(Left|Right)$/.test(e.key) && document.activeElement.dataset.parked)) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); return window.REPLAY_NAV(e.key === 'ArrowLeft' ? -1 : 1); } if (e.key === '?' && top) { e.preventDefault(); return top.REPLAY_KEY_SHEET(window.REPLAY_SHORTCUTS()); }
+    if (top && /^h$/i.test(e.key)) top.REPLAY_TOGGLE_BAR(); if (top && e.key === '\\') { e.preventDefault(); return top.REPLAY_TOGGLE_VIEW(); }
+    var k = e.key.toLowerCase(), pair = first + k, ok = Date.now() - at < 1000; first = k; at = Date.now(); if (!ok) return; if (pair === 'gl') { first = ''; window.REPLAY_LIBRARY(); } else if (pair === 'br' || pair === 'oa') { first = ''; window.REPLAY_SWITCH(pair); } });
+  document.addEventListener('keyup', function (e) { if (top && /^(\?|\/|Shift)$/.test(e.key)) top.REPLAY_KEY_SHEET(null); });
+
+  // ---- Arriving ----
+  var ready = false, f = document.querySelector('[data-replay-focus]'), y = how === 'click' && st.from === R.url ? st.y || 0 : how === 'arrow' ? R.scroll || 0 : 0; window.scrollTo({ top: y, behavior: 'instant' }); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  // A field the click landed in stays ready for typing; arriving by arrow leaves the arrows working.
+  if (f && how === 'click' && !R.fill) { f.focus({ preventScroll: true }); if (f === amt && f.select) f.select(); }
+  setTimeout(function () { ready = true; }, 50);
+  if (R.last && R.lane !== 'staff') { var c = document.createElement('button'); c.type = 'button'; c.setAttribute('data-replay-own', ''); c.setAttribute('data-replay-handoff', ''); c.textContent = 'See it in the branch portal →'; c.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:5000;padding:12px 18px;border:0;border-radius:999px;background:#1f2937;color:#fff;font:600 14px/1.2 system-ui,sans-serif;box-shadow:0 6px 20px rgb(16 24 40 / 25%);cursor:pointer'; c.onclick = function () { go(STAFF + D.lanes.staff[0].file, 'arrow'); }; document.body.appendChild(c); }
+  var auto = me && me.auto; if (auto) setTimeout(function () { forward(); }, auto);
+  var nxt = !side && L[idx + 1]; if (nxt) { var pre = document.createElement('link'); pre.rel = 'prefetch'; pre.href = nxt.file; document.head.appendChild(pre); }
+  if (R.lane !== 'staff') st.view = R.lane; save();
+  if (top) top.REPLAY_SCREEN({ story: R.lane === 'staff', variant: R.lane, file: R.lane === 'staff' ? STAFF + R.file : R.file, index: idx, count: L.length, title: document.title, name: R.name, next: side || !!nxt || R.lane !== 'staff' });
+  document.documentElement.setAttribute('data-replay-ready', '');
+})();
