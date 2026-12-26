@@ -1,0 +1,90 @@
+/* Recommendations: the look of the page in the account opening demo, limited to .rec-rec. */
+.rec-rec .rec-small { color: rgb(18, 18, 18); font-size: 0.875rem; line-height: 130%; letter-spacing: 0px; font-weight: 400; }
+.rec-rec .rec-body { color: rgb(18, 18, 18); font-size: 1rem; line-height: 130%; letter-spacing: 0px; font-weight: 400; }
+.rec-rec .rec-card { border: 1px solid rgb(217, 217, 217); border-radius: 0.75rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; background: rgb(255, 255, 255); }
+.rec-rec .rec-card-lead { border: 1px solid rgb(66, 66, 66); border-radius: 0.75rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; background: rgb(255, 255, 255); box-shadow: rgb(66, 66, 66) 0px 0px 0px 0.0625rem inset; }
+.rec-rec .rec-card-head { display: flex; align-items: center; justify-content: space-between; height: 1.25rem; width: 100%; }
+.rec-rec .rec-card-title { font-size: 1.125rem; font-weight: 700; color: rgb(18, 18, 18); line-height: 100%; margin: 0px; }
+.rec-rec .rec-card-content { background: rgb(255, 255, 255); padding: 0px; width: 100%; }
+.rec-rec .rec-title { color: rgb(18, 18, 18); font-weight: 500; font-size: 1.313rem; }
+.rec-rec { display: flex; flex-direction: column; gap: 2rem; }
+.rec-rec .rec-head { display: flex; flex-direction: column; gap: 0.5rem; }
+.rec-rec .rec-head h3 { margin: 0px; }
+.rec-rec .rec-h-offer { color: rgb(18, 18, 18); font-size: 1.125rem; letter-spacing: 0px; line-height: 100%; font-weight: 700; }
+.rec-rec .rec-h-small { color: rgb(18, 18, 18); font-size: 0.875rem; letter-spacing: 0px; line-height: 100%; font-weight: 700; }
+.rec-rec .rec-btn-line { --cursor: pointer; --border-radius: 1rem; --bg-color: #7146B5; --gradient-base: linear-gradient(0deg, rgb(from #FFFFFF r g b / 0.1), rgb(from #FFFFFF r g b / 0.1)); --gradient-dark: linear-gradient(0deg, rgb(from #FFFFFF r g b / 0.5), rgb(from #FFFFFF r g b / 0.5)); --outline-offset: 0.375rem; --width: fit-content; --height: 2.75rem; --padding-block: 0.5rem; --padding-inline: 1rem; display: flex; flex-direction: row; justify-content: center; align-items: center; height: var(--height); width: var(--width); cursor: var(--cursor); border-width: 1px; border-style: solid; outline-offset: var(--outline-offset); border-radius: var(--border-radius); gap: 0.625rem; padding-block: var(--padding-block); padding-inline: var(--padding-inline); letter-spacing: 0.05rem; background: var(--background); border-color: var(--border-color); color: var(--color); font-size: 1rem; font-weight: 700; text-transform: uppercase; text-decoration-line: none; --background: transparent; --border-color: #7146B5; --color: #7146B5; }
+.rec-rec .rec-btn-line:hover:not(:disabled) { --background: var(--gradient-dark),var(--bg-color); --border-color: transparent; }
+.rec-rec .rec-btn-line:hover:not(:disabled),.rec-rec .rec-btn-line:focus-visible,.rec-rec .rec-btn-line[aria-pressed="true"] { --background: hsla(263.20000000000005, 44.2%, 49.2%, 0.1); --border-color: transparent; }
+.rec-rec .rec-btn-line:disabled { --cursor: not-allowed; --color: #585858; --border-color: transparent; }
+.rec-rec .rec-btn-line:disabled { --background: transparent; }
+.rec-rec .rec-btn-line svg { fill: var(--color); }
+.rec-rec .rec-btn-main { --cursor: pointer; --color: #FFFFFF; --border-color: #7146B5; --border-radius: 1rem; --background: #7146B5; --bg-color: #7146B5; --gradient-base: linear-gradient(0deg, rgb(from #FFFFFF r g b / 0.1), rgb(from #FFFFFF r g b / 0.1)); --gradient-dark: linear-gradient(0deg, rgb(from #FFFFFF r g b / 0.5), rgb(from #FFFFFF r g b / 0.5)); --outline-offset: 0.375rem; --width: fit-content; --height: 2.75rem; --padding-block: 0.5rem; --padding-inline: 1rem; display: flex; flex-direction: row; justify-content: center; align-items: center; height: var(--height); width: var(--width); cursor: var(--cursor); border-width: 1px; border-style: solid; outline-offset: var(--outline-offset); border-radius: var(--border-radius); gap: 0.625rem; padding-block: var(--padding-block); padding-inline: var(--padding-inline); letter-spacing: 0.05rem; background: var(--background); border-color: var(--border-color); color: var(--color); font-size: 1rem; font-weight: 700; text-transform: uppercase; text-decoration-line: none; }
+.rec-rec .rec-btn-main:hover:not(:disabled) { --background: var(--gradient-dark),var(--bg-color); --border-color: transparent; }
+.rec-rec .rec-btn-main:disabled { --cursor: not-allowed; --color: #585858; --border-color: transparent; }
+.rec-rec .rec-btn-main:disabled { --background: #F7F7F7; }
+.rec-rec .rec-btn-main svg { fill: var(--color); }
+.rec-rec .rec-btn-text { --cursor: pointer; --border-radius: 1rem; --bg-color: #7146B5; --gradient-base: linear-gradient(0deg, rgb(from #FFFFFF r g b / 0.1), rgb(from #FFFFFF r g b / 0.1)); --gradient-dark: linear-gradient(0deg, rgb(from #FFFFFF r g b / 0.5), rgb(from #FFFFFF r g b / 0.5)); --outline-offset: 0.375rem; --width: fit-content; --height: 2.75rem; --padding-block: 0.5rem; --padding-inline: 1rem; display: flex; flex-direction: row; justify-content: center; align-items: center; height: var(--height); width: var(--width); cursor: var(--cursor); border-width: 1px; border-style: solid; outline-offset: var(--outline-offset); border-radius: var(--border-radius); gap: 0.625rem; padding-block: var(--padding-block); padding-inline: var(--padding-inline); letter-spacing: 0.05rem; background: var(--background); border-color: var(--border-color); color: var(--color); font-size: 1rem; font-weight: 700; text-transform: uppercase; text-decoration-line: none; --background: transparent; --border-color: transparent; --color: #7146B5; }
+.rec-rec .rec-btn-text:hover:not(:disabled) { --background: var(--gradient-dark),var(--bg-color); --border-color: transparent; }
+.rec-rec .rec-btn-text:hover:not(:disabled),.rec-rec .rec-btn-text:focus-visible,.rec-rec .rec-btn-text[aria-pressed="true"] { --background: hsla(263.20000000000005, 44.2%, 49.2%, 0.1); }
+.rec-rec .rec-btn-text:disabled { --cursor: not-allowed; --color: #585858; --border-color: transparent; }
+.rec-rec .rec-btn-text:disabled { --background: transparent; }
+.rec-rec .rec-btn-text svg { fill: var(--color); }
+.rec-rec .rec-chip-amber { --chip-padding: 0.5rem; --chip-gap: 0.5rem; display: flex; align-items: center; justify-content: flex-start; width: fit-content; padding: var(--chip-padding); border-radius: 0.5rem; font-size: 0.875rem; font-weight: 700; line-height: normal; gap: var(--chip-gap); cursor: default; pointer-events: none; background-color: var(--background-color); border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; --background-color: #FFF5E6; color: rgb(186, 81, 0); }
+.rec-rec .rec-chip-amber svg { width: 1rem; height: 1rem; fill: rgb(18, 18, 18); }
+.rec-rec .rec-chip-amber p { color: rgb(186, 81, 0); }
+.rec-rec .rec-chip-amber svg { fill: rgb(186, 81, 0); }
+.rec-rec .rec-chip-gray { --chip-padding: 0.5rem; --chip-gap: 0.5rem; display: flex; align-items: center; justify-content: flex-start; width: fit-content; padding: var(--chip-padding); border-radius: 0.5rem; font-size: 0.875rem; font-weight: 700; line-height: normal; gap: var(--chip-gap); cursor: default; pointer-events: none; background-color: var(--background-color); border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; --background-color: #E7E7E7; color: rgb(18, 18, 18); }
+.rec-rec .rec-chip-gray svg { width: 1rem; height: 1rem; fill: rgb(18, 18, 18); }
+.rec-rec .rec-chip-gray p { color: rgb(18, 18, 18); }
+.rec-rec .rec-chip-gray svg { fill: rgb(18, 18, 18); }
+.rec-rec .rec-chip-green { --chip-padding: 0.5rem; --chip-gap: 0.5rem; display: flex; align-items: center; justify-content: flex-start; width: fit-content; padding: var(--chip-padding); border-radius: 0.5rem; font-size: 0.875rem; font-weight: 700; line-height: normal; gap: var(--chip-gap); cursor: default; pointer-events: none; background-color: var(--background-color); border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; --background-color: #EBF5EB; color: rgb(0, 128, 0); }
+.rec-rec .rec-chip-green svg { width: 1rem; height: 1rem; fill: rgb(18, 18, 18); }
+.rec-rec .rec-chip-green p { color: rgb(0, 128, 0); }
+.rec-rec .rec-chip-green svg { fill: rgb(0, 128, 0); }
+.rec-rec .rec-chip-blue { display: flex; align-items: center; justify-content: flex-start; width: fit-content; padding: var(--chip-padding); border-radius: 0.5rem; font-size: 0.875rem; font-weight: 700; line-height: normal; gap: var(--chip-gap); cursor: default; pointer-events: none; background-color: var(--background-color); border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; --background-color: #EEF2FA; color: rgb(43, 92, 187); --chip-padding: 0.25rem; --chip-gap: 0.25rem; box-sizing: border-box; height: 1.5rem; }
+.rec-rec .rec-chip-blue svg { width: 1rem; height: 1rem; fill: rgb(18, 18, 18); }
+.rec-rec .rec-chip-blue p { color: rgb(43, 92, 187); }
+.rec-rec .rec-chip-blue svg { fill: rgb(43, 92, 187); }
+.rec-rec .rec-chip-text { padding: 0px; margin: 0px; font-size: 0.875rem; font-weight: inherit; line-height: 1.3; color: inherit; text-transform: lowercase; }
+.rec-rec .rec-chip-text::first-letter { text-transform: uppercase; }
+.rec-rec .rec-card-top { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; }
+.rec-rec .rec-card-sub { margin: 0px; }
+.rec-rec .rec-bar { --progress-height: 4px; --progress-lg-height: calc(var(--progress-height) * 2); --progress-bar-bg-color: #7146B5; --bg-color: color-mix(in srgb,#7146B5 10%,transparent); --rounded-border: calc(Infinity * 1px); height: var(--progress-height); overflow: hidden; position: relative; background-color: var(--bg-color); border-radius: var(--rounded-border); }
+.rec-rec .rec-bar-fill { position: absolute; inset: 0 auto 0 0; background-color: var(--progress-bar-bg-color); }
+.rec-rec .rec-offer-head { display: flex; flex-direction: column; gap: 0.25rem; }
+.rec-rec .rec-why-group { display: flex; flex-direction: column; gap: 0.5rem; }
+.rec-rec .rec-offers { display: flex; flex-direction: column; gap: 1rem; }
+.rec-rec .rec-eyebrow { color: rgb(113, 70, 181); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+.rec-rec .rec-metrics { display: grid; grid-template-columns: repeat(4, minmax(0px, 1fr)); gap: 1rem; margin: 0px; }
+.rec-rec .rec-metrics div { display: flex; flex-direction: column; gap: 0.25rem; }
+.rec-rec .rec-metrics dt { color: rgb(66, 66, 66); font-size: 0.75rem; }
+.rec-rec .rec-metrics dd { margin: 0px; color: rgb(18, 18, 18); font-size: 1.125rem; font-weight: 700; }
+.rec-rec .rec-why { display: flex; flex-direction: column; gap: 0.5rem; margin: 0px; padding: 0px; list-style: none; }
+.rec-rec .rec-actions { display: flex; justify-content: flex-end; gap: 0.75rem; }
+.rec-rec .rec-label { color: rgb(66, 66, 66); font-size: 0.75rem; }
+.rec-rec .rec-value { color: rgb(18, 18, 18); font-size: 1.125rem; font-weight: 700; }
+.rec-rec .rec-matched { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.rec-rec .rec-notes { display: flex; flex-direction: column; align-items: flex-end; padding-top: 1rem; border-top: 1px solid rgb(217, 217, 217); color: rgb(66, 66, 66); }
+.rec-rec .rec-m360 { display: grid; grid-template-columns: 140px minmax(0px, 1fr) minmax(0px, 1fr); align-items: center; gap: 1.5rem; }
+.rec-rec .rec-gauge { position: relative; display: flex; flex-direction: column; align-items: center; }
+.rec-rec .rec-gauge svg { width: 140px; }
+.rec-rec .rec-track { fill: none; stroke: rgb(247, 247, 247); stroke-width: 10; stroke-linecap: round; }
+.rec-rec .rec-gauge-value { stroke: rgb(113, 70, 181); }
+.rec-rec .rec-score { margin-top: -44px; color: rgb(113, 70, 181); font-size: 2rem; font-weight: 700; }
+.rec-rec .rec-score-label { color: rgb(113, 70, 181); font-size: 0.75rem; }
+.rec-rec .rec-depth { display: flex; flex-direction: column; gap: 0.5rem; }
+.rec-rec .rec-bars { display: flex; flex-direction: column; gap: 0.5rem; }
+.rec-rec .rec-bar-row { display: grid; grid-template-columns: 110px minmax(0px, 1fr) 56px; align-items: center; gap: 0.75rem; color: rgb(66, 66, 66); font-size: 0.75rem; }
+.rec-rec .rec-bar-row span:last-child { text-align: right; }
+.rec-rec .rec-tenure { display: flex; gap: 1.5rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgb(217, 217, 217); }
+.rec-rec .rec-tenure > div { display: flex; flex-direction: column; gap: 0.25rem; }
+.rec-rec .rec-inline { display: flex; align-items: center; gap: 0.5rem; }
+.rec-rec .rec-columns { display: grid; grid-template-columns: repeat(2, minmax(0px, 1fr)); align-items: start; gap: 1.5rem; }
+.rec-rec .rec-insights { display: flex; flex-direction: column; gap: 1.5rem; }
+.rec-rec .rec-insight { display: flex; flex-direction: column; gap: 0.25rem; }
+.rec-rec .rec-wallet { display: grid; grid-template-columns: 72px minmax(0px, 1fr) 96px; align-items: center; gap: 0.75rem; }
+.rec-rec .rec-wallet span:last-child { text-align: right; }
+.rec-rec .rec-switch { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.rec-rec .rec-switch th { color: rgb(66, 66, 66); font-weight: 700; text-align: left; }
+.rec-rec .rec-switch th,.rec-rec .rec-switch td { padding: 0.25rem 0.5rem; vertical-align: top; }
+.rec-rec .rec-switch td div { color: rgb(66, 66, 66); font-size: 0.75rem; }

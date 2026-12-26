@@ -5,11 +5,13 @@
   var load = function () { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   var st = load(); st.f = st.f || {}; st.pos = st.pos || {}; st.t0 = st.t0 || Date.now();
   var save = function () { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode */ } };
-  var idx = L.findIndex(function (s) { return s.name === R.name; }), side = idx < 0; if (!side) st.pos[R.lane] = idx; var pos = side ? st.pos[R.lane] || 0 : idx, me = side ? null : L[idx], cur = L[pos];
+  var idx = L.findIndex(function (s) { return s.name === R.name; }), side = idx < 0, finale = R.name === 'recommendations', profile = /^profile-/.test(R.name); if (!side && !finale) st.pos[R.lane] = idx; var pos = profile ? L.length - 1 : side ? st.pos[R.lane] || 0 : idx, me = side ? null : L[idx], cur = L[pos];
   var $ = function (q, r) { return Array.prototype.slice.call((r || document).querySelectorAll(q)); }, text = function (e) { return (e.textContent || '').replace(/\s+/g, ' ').trim(); };
   var how = st.how; st.how = ''; var leaving = false;
   var go = function (file, by) { if (!file || leaving) return; leaving = true; st.how = by || 'click'; st.from = R.url; st.y = window.scrollY; save(); location.href = new URL(file, location.href).href; };
   var STAFF = '../staff/', online = function () { var v = st.view || 'desktop'; if (top && top.REPLAY_VIEW) v = top.REPLAY_VIEW(); return '../' + v + '/'; };
+  // The order of the lanes: online application, HAL (where it collects documents), branch portal.
+  var HAL = '../hal/', viewLane = /^(desktop|phone)$/.test(R.lane), REC_PAGE = D.lanes.staff[D.lanes.staff.length - 1], after = function () { return viewLane && D.lanes.hal ? HAL + D.lanes.hal[0].file : STAFF + D.lanes.staff[0].file; };
 
   var leaf = function (root, rx) { var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) if (rx.test(n.nodeValue)) return n; };
 
@@ -39,6 +41,9 @@
 
   if (changed && !countered && R.lane === 'staff') $('[data-testid=label-value-pair-form-field]').forEach(function (e) { if (/^number of payments/i.test(text(e))) { var n = leaf(e, new RegExp('^\\s*' + REC.months + '\\s*$')); if (n) n.nodeValue = months(); } });
 
+  // Share of auto debt held here follows the amount typed online.
+  $('[data-share], [data-share-bar]').forEach(function (e) { var out = +(e.dataset.share || e.dataset.shareBar), v = Math.round(amount() / (amount() + out) * 100) + '%'; if (e.dataset.share) e.textContent = v + ' with us'; else e.style.width = v; });
+
   // ---- Loan amount and terms (online) ----
   var amt = document.querySelector('input[name="loan.amount"], input#amount, input[name=amount]'), parse = function (s) { return +String(s).replace(/[^\d.]/g, '') || 0; };
   var cardOf = function (e) { while (e && e !== document.body) { var t = text(e); if (/\$[\d,.]+ ?\/ ?month/i.test(t) && /\d+ months/.test(t)) return (t.match(/\d+ months/g) || []).length === 1 ? e : null; e = e.parentElement; } return null; };
@@ -67,13 +72,16 @@
 
   // ---- Moving on ----
   var quiet = function (s) { return s.auto || s.menu; };
-  var forward = function (arrow) { if (side) return go(cur.file, arrow ? 'arrow' : 'click'); var i = idx + 1; if (arrow) while (L[i] && L[i].menu) i++; if (L[i]) return go(L[i].file, arrow ? 'arrow' : 'click'); if (R.lane !== 'staff') go(STAFF + D.lanes.staff[0].file, 'arrow'); };
-  var back = function () { if (side) return go(cur.file, 'arrow'); var i = idx - 1; while (L[i] && quiet(L[i])) i--; if (L[i]) return go(L[i].file, 'arrow'); if (R.lane === 'staff') { var o = D.lanes[online().slice(3, -1)]; go(online() + o[o.length - 1].file, 'arrow'); } };
+  var forward = function (arrow) { if (side) return go(cur.file, arrow ? 'arrow' : 'click'); var i = idx + 1; if (arrow) while (L[i] && L[i].menu) i++; if (L[i]) return go(L[i].file, arrow ? 'arrow' : 'click'); if (R.lane !== 'staff') go(after(), 'arrow'); };
+  var back = function () { if (side) return go(cur.file, 'arrow'); var i = idx - 1; while (L[i] && quiet(L[i])) i--; if (L[i]) return go(L[i].file, 'arrow'); if (R.lane === 'staff' && D.lanes.hal) return go(HAL + D.lanes.hal[D.lanes.hal.length - 1].file, 'arrow'); if (!viewLane) { var o = D.lanes[online().slice(3, -1)]; go(online() + o[o.length - 1].file, 'arrow'); } };
   var leaveDialog = function () { if (/^preview-/.test(R.name) && st.ret) return go(st.ret); if (side) return go(cur.file); var i = idx; while (i > 0 && L[i].dialog) i--; if (i !== idx) go(L[i].file); };
   var openTab = function (t) { var phase = cur.phase, j = pos + 1; while (L[j] && (L[j].tab === cur.tab || L[j].auto)) j++; if (L[j] && L[j].tab === t && t !== 'queue' && !L[pos].dialog) return go(L[j].file); if (cur.tab === t) return go(cur.file); var f = D.sides[phase + '-' + t]; if (f) go(f); };
   var tabOf = function (u) { if (/\/applications\/loans/.test(u)) return 'queue'; var m = u.match(/\/loans\/application\/[^/]+\/([^?]+)(\?.*)?/); if (!m) return null; if (/tasks|requirements/.test(m[2] || '')) return 'tasks'; if (/history/.test(m[2] || '')) return 'history'; return D.tabs[m[1]] || null; };
   document.addEventListener('click', function (e) {
-    var t = e.target, link = t.closest('a[href]'); if (t.closest('[data-replay-own]')) return; if (link) e.preventDefault(); if (t.closest('[role=slider], [class*="Sliderstyled"]')) return;
+    var t = e.target, link = t.closest('a[href]'); if (t.closest('[data-replay-own]')) return; if (link) e.preventDefault();
+    var jump = t.closest('[data-go]'); if (jump) { var to = jump.getAttribute('data-go'), hit = L.filter(function (s) { return s.name === to; })[0]; return go(hit ? hit.file : to + '.html'); }
+    var tab = link && (link.getAttribute('href').match(/\/profile\/(information|applications|offers\/loans|recommendations)/) || [])[1]; if (tab) return tab === 'recommendations' ? go(REC_PAGE.file) : go(D.sides['profile-' + { information: 'info', applications: 'applications', 'offers/loans': 'offers' }[tab]]); if (R.name === 'profile-applications' && t.closest('tr[aria-roledescription=button]')) return go(L[L.length - 2].file);
+    if (link && /\/customer\//.test(link.getAttribute('href')) && L[idx + 1] === REC_PAGE) return forward(); if (t.closest('[role=slider], [class*="Sliderstyled"]')) return;
     var term = terms.filter(function (x) { return x.el.contains(t); })[0]; if (term) { e.preventDefault(); st.months = term.n; st.apr = term.r; save(); return onPicked ? mark(term.n) : picked && go(picked.file); }
     var opt = purposes.filter(function (x) { return x.contains(t); })[0]; if (opt) { st.purpose = text(opt); save(); return R.name === 'purpose' ? forward() : markP(st.purpose); }
     var nx = document.querySelector('[data-replay-next]'), zone = nx && nx.matches('input, textarea, [role=combobox]') ? nx.closest('[data-has-value]') || nx.parentElement : nx; if (t.closest('[data-replay-next]') || zone && zone.contains(t)) return forward();
@@ -94,17 +102,17 @@
   // ---- Keys (the same set as the account opening demo) ----
   var typing = function () { var a = document.activeElement; return a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || a.tagName === 'INPUT' && !/checkbox|radio/.test(a.type)); };
   window.REPLAY_NAV = function (d) { if (d < 0) back(); else forward(true); };
-  window.REPLAY_SWITCH = function (pair) { var to = pair === 'br' ? STAFF + D.lanes.staff[st.pos.staff || 0].file : pair === 'oa' ? online() + (D.lanes[online().slice(3, -1)][st.pos[online().slice(3, -1)] || 0]).file : null; if (!to || pair === 'br' && R.lane === 'staff' || pair === 'oa' && R.lane !== 'staff') return;
-    var t = document.createElement('div'); t.setAttribute('role', 'status'); t.textContent = 'Switching to ' + (pair === 'br' ? 'Branch portal' : 'Online application'); t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:2147483001;padding:12px 20px;border-radius:999px;background:rgb(16 24 40 / 92%);color:#fff;font:600 15px/1.3 system-ui,sans-serif;white-space:nowrap'; document.body.appendChild(t); setTimeout(function () { go(to, 'arrow'); }, 600); };
+  window.REPLAY_SWITCH = function (pair) { if (pair === 'ag' && !D.lanes.hal) return; var to = pair === 'br' ? STAFF + D.lanes.staff[st.pos.staff || 0].file : pair === 'ag' ? HAL + D.lanes.hal[st.pos.hal || 0].file : pair === 'rc' ? STAFF + REC_PAGE.file : pair === 'oa' ? online() + (D.lanes[online().slice(3, -1)][st.pos[online().slice(3, -1)] || 0]).file : null; if (!to || pair === 'br' && R.lane === 'staff' && !finale || pair === 'oa' && viewLane || pair === 'ag' && R.lane === 'hal' || pair === 'rc' && finale) return;
+    var t = document.createElement('div'); t.setAttribute('role', 'status'); t.textContent = 'Switching to ' + { br: 'Branch portal', oa: 'Online application', ag: 'HAL', rc: 'Recommendations' }[pair]; t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:2147483001;padding:12px 20px;border-radius:999px;background:rgb(16 24 40 / 92%);color:#fff;font:600 15px/1.3 system-ui,sans-serif;white-space:nowrap'; document.body.appendChild(t); setTimeout(function () { go(to, 'arrow'); }, 600); };
   window.REPLAY_LIBRARY = function () { if (!window.confirm('Return to the demo library? Your place in this demo will be lost.')) return; try { sessionStorage.removeItem(KEY); } catch (e) { /* private mode */ } var u = new URL('../../index.html', location.href).href; if (top) top.location.href = u; else location.href = u; };
   window.REPLAY_SNAPSHOT = function () { return { name: R.name, file: R.file }; };
-  window.REPLAY_SHORTCUTS = function () { return [{ title: 'Move through the demo', items: [{ keys: ['→'], label: 'Next screen' }, { keys: ['←'], label: 'Previous screen' }] }, { title: 'Jump', items: [{ keys: ['B', 'R'], then: true, label: 'Branch portal (staff)' }, { keys: ['O', 'A'], then: true, label: 'Online application' }] }, { title: 'Demo controls', items: [{ keys: ['\\'], label: 'Switch desktop / phone' }, { keys: ['H'], label: 'Show or hide the previous / next bar' }, { keys: ['G', 'L'], then: true, label: 'Back to the demo library' }] }, { title: 'Help', items: [{ keys: ['?'], label: 'Hold to show this list' }] }]; };
+  window.REPLAY_SHORTCUTS = function () { return [{ title: 'Move through the demo', items: [{ keys: ['→'], label: 'Next screen' }, { keys: ['←'], label: 'Previous screen' }] }, { title: 'Jump', items: [{ keys: ['B', 'R'], then: true, label: 'Branch portal (staff)' }, { keys: ['O', 'A'], then: true, label: 'Online application' }].concat(D.lanes.hal ? [{ keys: ['A', 'G'], then: true, label: 'HAL (agent)' }] : [], [{ keys: ['R', 'C'], then: true, label: 'Recommendations' }]) }, { title: 'Demo controls', items: [{ keys: ['\\'], label: 'Switch desktop / phone' }, { keys: ['H'], label: 'Show or hide the previous / next bar' }, { keys: ['G', 'L'], then: true, label: 'Back to the demo library' }] }, { title: 'Help', items: [{ keys: ['?'], label: 'Hold to show this list' }] }]; };
   var first = '', at = 0; document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') return leaveDialog(); if (e.altKey || e.metaKey || e.ctrlKey) return; if (e.key === 'Enter' && typing() && !R.fill) { var nx = document.querySelector('[data-replay-next]'); if (nx && /BUTTON/.test(nx.tagName)) { e.preventDefault(); return forward(); } }
     if (typing() && !(/^Arrow(Left|Right)$/.test(e.key) && document.activeElement.dataset.parked)) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); return window.REPLAY_NAV(e.key === 'ArrowLeft' ? -1 : 1); } if (e.key === '?' && top) { e.preventDefault(); return top.REPLAY_KEY_SHEET(window.REPLAY_SHORTCUTS()); }
     if (top && /^h$/i.test(e.key)) top.REPLAY_TOGGLE_BAR(); if (top && e.key === '\\') { e.preventDefault(); return top.REPLAY_TOGGLE_VIEW(); }
-    var k = e.key.toLowerCase(), pair = first + k, ok = Date.now() - at < 1000; first = k; at = Date.now(); if (!ok) return; if (pair === 'gl') { first = ''; window.REPLAY_LIBRARY(); } else if (pair === 'br' || pair === 'oa') { first = ''; window.REPLAY_SWITCH(pair); } });
+    var k = e.key.toLowerCase(), pair = first + k, ok = Date.now() - at < 1000; first = k; at = Date.now(); if (!ok) return; if (pair === 'gl') { first = ''; window.REPLAY_LIBRARY(); } else if (/^(br|oa|ag|rc)$/.test(pair)) { first = ''; window.REPLAY_SWITCH(pair); } });
   document.addEventListener('keyup', function (e) { if (top && /^(\?|\/|Shift)$/.test(e.key)) top.REPLAY_KEY_SHEET(null); });
 
   // Confetti was recorded mid-air: let it fall and go.
@@ -117,10 +125,13 @@
   // A field the click landed in stays ready for typing; arriving by arrow leaves the arrows working.
   if (f && how === 'click' && !R.fill) { f.focus({ preventScroll: true }); if (f === amt && f.select) f.select(); }
   setTimeout(function () { ready = true; }, 50);
-  if (R.last && R.lane !== 'staff') { var c = document.createElement('button'); c.type = 'button'; c.setAttribute('data-replay-own', ''); c.setAttribute('data-replay-handoff', ''); c.textContent = 'See it in the branch portal →'; c.style.cssText = 'position:fixed;right:20px;bottom:' + (R.lane === 'phone' ? 110 : 20) + 'px;z-index:5000;padding:12px 18px;border:0;border-radius:999px;background:#1f2937;color:#fff;font:600 14px/1.2 system-ui,sans-serif;box-shadow:0 6px 20px rgb(16 24 40 / 25%);cursor:pointer'; c.onclick = function () { go(STAFF + D.lanes.staff[0].file, 'arrow'); }; document.body.appendChild(c); }
+  var pill = R.last && viewLane ? [D.lanes.hal ? 'See HAL collect the documents →' : 'See it in the branch portal →', after()] : R.lane === 'staff' && (L[idx + 1] === REC_PAGE || R.name === 'letter') ? ['See recommendations for ' + D.first + ' →', REC_PAGE.file] : null;
+  if (pill) { var c = document.createElement('button'); c.type = 'button'; c.setAttribute('data-replay-own', ''); c.setAttribute('data-replay-handoff', ''); c.textContent = pill[0]; c.style.cssText = 'position:fixed;right:20px;bottom:' + (R.lane === 'phone' ? 110 : R.lane === 'staff' ? 92 : 20) + 'px;z-index:2147483000;pointer-events:auto;padding:12px 18px;border:0;border-radius:999px;background:#1f2937;color:#fff;font:600 14px/1.2 system-ui,sans-serif;box-shadow:0 6px 20px rgb(16 24 40 / 25%);cursor:pointer'; c.onclick = function () { go(pill[1], 'arrow'); }; document.body.appendChild(c); }
   var auto = me && me.auto; if (auto) setTimeout(function () { forward(); }, auto);
   var nxt = !side && L[idx + 1]; if (nxt) { var pre = document.createElement('link'); pre.rel = 'prefetch'; pre.href = nxt.file; document.head.appendChild(pre); }
-  if (R.lane !== 'staff') st.view = R.lane; save();
-  if (top) top.REPLAY_SCREEN({ story: R.lane === 'staff', variant: R.lane, file: R.lane === 'staff' ? STAFF + R.file : R.file, index: idx, count: L.length, title: document.title, name: R.name, next: side || !!nxt || R.lane !== 'staff' });
+  if (viewLane) st.view = R.lane; save();
+  // The upload pages shown inside HAL's phone carry the recording's dates: move them like everything else.
+  $('.hal-page iframe').forEach(function (e) { var fix = function () { try { var w = e.contentDocument.createTreeWalker(e.contentDocument.body, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) if (/\d/.test(n.nodeValue)) { var v = dates(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } } catch (x) { /* opened from disk */ } }; if (e.contentDocument && e.contentDocument.readyState === 'complete' && e.contentDocument.URL !== 'about:blank') fix(); else e.addEventListener('load', fix); });
+  if (top) top.REPLAY_SCREEN({ story: !viewLane, variant: R.lane, file: viewLane ? R.file : '../' + R.lane + '/' + R.file, index: idx, count: L.length, title: document.title, name: R.name, next: side || !!nxt || R.lane !== 'staff' });
   document.documentElement.setAttribute('data-replay-ready', '');
 })();
