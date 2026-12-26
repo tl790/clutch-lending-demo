@@ -1,4 +1,4 @@
-/* HAL: the look of the Activation Agent pages in the account opening demo. */
+/* HAL: the look of the Activation Agent pages in the account opening demo. --rb- colors follow the chosen brand; the value after them is Clutch's. */
 .hal-stage { position: fixed; inset: 0px; z-index: 1; display: grid; grid-template-columns: minmax(0px, 1fr) 420px; overflow-y: auto; background: rgb(223, 226, 234); font-family: inherit; }
 @media (max-width: 900px) {
   .hal-stage { grid-template-columns: 1fr; }
@@ -8,7 +8,7 @@
 .hal-phone-screen { display: flex; flex: 1 1 0%; flex-direction: column; border-radius: 38px; background: rgb(255, 255, 255); overflow: hidden; }
 .hal-status { display: flex; -webkit-box-pack: justify; justify-content: space-between; padding: 14px 28px 6px; font-size: 0.875rem; font-weight: 600; }
 .hal-contact { display: flex; flex-direction: column; -webkit-box-align: center; align-items: center; gap: 4px; padding: 8px 0px 12px; border-bottom: 1px solid rgb(236, 238, 242); background: rgb(246, 247, 249); font-size: 0.8125rem; font-weight: 600; }
-.hal-avatar { display: flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(113, 70, 181); color: rgb(255, 255, 255); font-size: 1.125rem; font-weight: 700; }
+.hal-avatar { display: flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--rb-7146b5,rgb(113, 70, 181)); color: rgb(255, 255, 255); font-size: 1.125rem; font-weight: 700; }
 .hal-thread { display: flex; flex: 1 1 0%; flex-direction: column; gap: 10px; padding: 12px 14px; overflow-y: auto; }
 .hal-stamp { align-self: center; color: rgb(107, 114, 128); font-size: 0.6875rem; }
 .hal-bubble { align-self: flex-start; max-width: 80%; margin: 0px; padding: 10px 12px; border-radius: 16px; background: rgb(236, 238, 242); color: rgb(17, 24, 39); font-size: 0.875rem; line-height: 1.4; overflow-wrap: anywhere; }
@@ -16,25 +16,25 @@
 .hal-composer { margin: 8px 12px 16px; padding: 8px 14px; border: 1px solid rgb(214, 217, 224); border-radius: 999px; color: rgb(156, 163, 175); font-size: 0.8125rem; }
 .hal-controls { display: flex; flex-wrap: wrap; -webkit-box-pack: center; justify-content: center; gap: 8px; }
 .hal-control { padding: 8px 14px; border: 1px solid rgb(17, 24, 39); border-radius: 999px; background: rgb(255, 255, 255); color: rgb(17, 24, 39); font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
-.hal-panel { display: flex; flex-direction: column; gap: 18px; padding: 24px; background: linear-gradient(rgb(29, 22, 48) 0%, rgb(15, 13, 22) 100%); color: rgb(243, 244, 246); font-size: 0.875rem; }
+.hal-panel { display: flex; flex-direction: column; gap: 18px; padding: 24px; background: linear-gradient(var(--rb-1d1630,rgb(29, 22, 48)) 0%, var(--rb-0f0d16,rgb(15, 13, 22)) 100%); color: rgb(243, 244, 246); font-size: 0.875rem; }
 .hal-panel-head { display: flex; gap: 12px; -webkit-box-align: center; align-items: center; }
-.hal-icon { display: flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, rgb(139, 92, 246), rgb(109, 40, 217)); }
+.hal-icon { display: flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--rb-8b5cf6,rgb(139, 92, 246)), var(--rb-6d28d9,rgb(109, 40, 217))); }
 .hal-panel-title { display: flex; flex: 1 1 0%; flex-direction: column; }
 .hal-panel-title strong { font-size: 1rem; }
 .hal-panel-title span { color: rgb(161, 161, 170); font-size: 0.8125rem; }
 .hal-chip-idle { padding: 2px 10px; border: 1px solid rgb(63, 63, 70); border-radius: 999px; color: rgb(161, 161, 170); font-family: ui-monospace, monospace; font-size: 0.75rem; }
 .hal-chip { padding: 2px 10px; border: 1px solid rgb(47, 111, 69); border-radius: 999px; color: rgb(134, 239, 172); font-family: ui-monospace, monospace; font-size: 0.75rem; }
-.hal-block { display: flex; flex-direction: column; gap: 8px; padding: 0px 0px 14px; border-bottom: 1px solid rgb(42, 38, 53); border-radius: 0px; background: transparent; }
-.hal-decision { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-bottom-width: medium; border-bottom-style: none; border-bottom-color: currentcolor; border-radius: 12px; background: rgb(42, 33, 69); }
+.hal-block { display: flex; flex-direction: column; gap: 8px; padding: 0px 0px 14px; border-bottom: 1px solid var(--rb-2a2635,rgb(42, 38, 53)); border-radius: 0px; background: transparent; }
+.hal-decision { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-bottom-width: medium; border-bottom-style: none; border-bottom-color: currentcolor; border-radius: 12px; background: var(--rb-2a2145,rgb(42, 33, 69)); }
 .hal-heading { margin: 0px; color: rgb(161, 161, 170); font-family: ui-monospace, monospace; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 .hal-row { display: flex; -webkit-box-pack: justify; justify-content: space-between; gap: 12px; align-items: flex-start; }
-.hal-source { flex-shrink: 0; padding: 2px 8px; border: 1px solid rgb(76, 61, 122); border-radius: 6px; color: rgb(216, 204, 255); font-size: 0.75rem; }
+.hal-source { flex-shrink: 0; padding: 2px 8px; border: 1px solid var(--rb-4c3d7a,rgb(76, 61, 122)); border-radius: 6px; color: var(--rb-d8ccff,rgb(216, 204, 255)); font-size: 0.75rem; }
 .hal-muted { color: rgb(161, 161, 170); }
 .hal-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.hal-next { padding: 12px 14px; border: 1px dashed rgb(63, 58, 80); border-radius: 12px; }
+.hal-next { padding: 12px 14px; border: 1px dashed var(--rb-3f3a50,rgb(63, 58, 80)); border-radius: 12px; }
 /* Added for HAL: the member's replies, action items and the upload pages inside the phone. */
 .hal-stage *, .hal-stage { box-sizing: border-box; }
-.hal-mine { align-self: flex-end; background: rgb(113, 70, 181); color: rgb(255, 255, 255); }
+.hal-mine { align-self: flex-end; background: var(--rb-7146b5,rgb(113, 70, 181)); color: rgb(255, 255, 255); }
 .hal-page { position: relative; flex: 1 1 0%; overflow: hidden; }
 .hal-page iframe { position: absolute; top: 0px; left: 0px; width: 390px; height: 793px; border: 0px; transform: scale(0.81026); transform-origin: left top; background: rgb(255, 255, 255); }
 .hal-tap { position: absolute; inset: 0px; z-index: 2; border: 0px; background: transparent; cursor: pointer; }
