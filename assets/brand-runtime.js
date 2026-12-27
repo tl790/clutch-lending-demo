@@ -65,7 +65,7 @@
 
   var table = {}; SHADES.forEach(function (s) { table[s] = s === SOURCE ? B.primary.toLowerCase() : mapShade(s, B.primary); });
   var css = 'html:root{' + SHADES.map(function (s) { return '--rb-' + s.slice(1) + ':' + table[s] + ';--rb-' + s.slice(1) + '-rgb:' + hexToRgb(table[s]).join(',') + ';'; }).join('') + (photo ? '--rb-photo:url("' + photo + '");' : '') + '}';
-  Object.keys(CARD).forEach(function (k) { if (CARD[k]) css += '[data-testid^="demo-card-art-' + k + '-"],div[data-rb-card^="' + k + '-"],span[data-rb-card^="' + k + '-"]{background-image:url("' + CARD[k] + '")!important;background-size:cover!important;background-position:center!important}'; });
+  Object.keys(CARD).forEach(function (k) { if (CARD[k]) css += '[data-testid^="demo-card-art-' + k + '-"]:not([data-testid$="-black"]),div[data-rb-card^="' + k + '-"],span[data-rb-card^="' + k + '-"]{background-image:url("' + CARD[k] + '")!important;background-size:cover!important;background-position:center!important}'; });
   var st = document.createElement('style'); st.setAttribute('data-brand-runtime', ''); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
   // ---- Pictures with the brand baked in are drawn again: card fronts (data-rb-art="Card name") and document pages (data-rb-doc="<the page>"). ----
