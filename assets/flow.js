@@ -42,7 +42,7 @@
   var pmt = function (a, r, n) { r /= 12; return a * r / (1 - Math.pow(1 + r, -n)); }, cents = function (x) { return Math.round(x * 100) / 100; };
   var usd = function (x, d) { return '$' + Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }, pct = function (x) { return (x * 100).toFixed(2) + '%'; };
   var figures = function (a, n, r) { var p = cents(pmt(a, r, n)), up = Math.ceil(p), tot = cents(p * n), b = P.debt + P.housing - (P.paid || 0), after = b + up, yr = P.income * 12;
-    return [usd(a, 0), usd(a, 2), usd(p, 2), usd(up, 2), usd(tot, 2), usd(cents(tot - a), 2), usd(13400 + a, 0), usd(1550 + a, 0), usd(after, 0), usd(P.income - after, 0), pct(after / P.income), pct(up / P.income), pct((1550 + a) / yr), n + 'mo', n + ' months', pct(r)]; };
+    return [usd(a, 0), usd(a, 2), usd(p, 2), usd(up, 2), usd(tot, 2), usd(cents(tot - a), 2), usd(P.owed + a, 0), usd(P.unsecured + a, 0), usd(after, 0), usd(P.income - after, 0), pct(after / P.income), pct(up / P.income), pct((P.unsecured + a) / yr), n + 'mo', n + ' months', pct(r)]; };
   var changed = REC.amount && (st.amount && st.amount !== REC.amount || st.months && st.months !== REC.months);
   var amount = function () { return st.amount || REC.amount; }, months = function () { return st.months || REC.months; }, rate = function () { return st.apr || REC.apr; };
   var addMonths = function (d, n) { var x = new Date(d.getFullYear(), d.getMonth() + n, 1), last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); x.setDate(Math.min(d.getDate(), last)); return x; };
