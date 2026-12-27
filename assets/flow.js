@@ -21,7 +21,7 @@
   // ---- Figures: everything that follows from the amount, term and rate ----
   var pmt = function (a, r, n) { r /= 12; return a * r / (1 - Math.pow(1 + r, -n)); }, cents = function (x) { return Math.round(x * 100) / 100; };
   var usd = function (x, d) { return '$' + Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }, pct = function (x) { return (x * 100).toFixed(2) + '%'; };
-  var figures = function (a, n, r) { var p = cents(pmt(a, r, n)), up = Math.ceil(p), tot = cents(p * n), b = P.debt + P.housing, after = b + up, yr = P.income * 12;
+  var figures = function (a, n, r) { var p = cents(pmt(a, r, n)), up = Math.ceil(p), tot = cents(p * n), b = P.debt + P.housing - (P.paid || 0), after = b + up, yr = P.income * 12;
     return [usd(a, 0), usd(a, 2), usd(p, 2), usd(up, 2), usd(tot, 2), usd(cents(tot - a), 2), usd(13400 + a, 0), usd(1550 + a, 0), usd(after, 0), usd(P.income - after, 0), pct(after / P.income), pct(up / P.income), pct((1550 + a) / yr), n + 'mo', n + ' months', pct(r)]; };
   var changed = REC.amount && (st.amount && st.amount !== REC.amount || st.months && st.months !== REC.months);
   var amount = function () { return st.amount || REC.amount; }, months = function () { return st.months || REC.months; }, rate = function () { return st.apr || REC.apr; };
@@ -48,9 +48,11 @@
   $('[data-share], [data-share-bar]').forEach(function (e) { var out = +(e.dataset.share || e.dataset.shareBar), v = Math.round(amount() / (amount() + out) * 100) + '%'; if (e.dataset.share) e.textContent = v + ' with us'; else e.style.width = v; });
 
   // ---- Loan amount and terms (online) ----
+  // A loan moved here keeps its balance; its offer cards are a choice of term, each with its own button.
+  var moves = REC.fixed && viewLane ? $('[data-testid=offer-item]').map(function (e) { var t = text(e); return { el: e, n: +(t.match(/(\d+) mo/) || [])[1], r: +(t.match(/([\d.]+)%/) || [])[1] / 100 }; }) : [];
   var amt = document.querySelector('input[name="loan.amount"], input#amount, input[name=amount]'), parse = function (s) { return +String(s).replace(/[^\d.]/g, '') || 0; };
   var cardOf = function (e) { while (e && e !== document.body) { var t = text(e); if ((intake ? /monthly payment/i : /\$[\d,.]+ ?\/ ?month/i).test(t) && /\d+ months/.test(t)) return (t.match(/\d+ months/g) || []).length === 1 ? e : null; e = e.parentElement; } return null; };
-  var terms = R.lane === 'staff' ? [] : $('*').filter(function (e) { return !e.children.length && /^\d+ months$/.test(text(e)); }).map(function (e) { var c = cardOf(e); while (c && c.parentElement && cardOf(c.parentElement) === c.parentElement) c = c.parentElement; return c && { el: c, n: parseInt(text(e), 10), r: parse((text(c).match(/([\d.]+)%/) || [])[1]) / 100 }; }).filter(Boolean);
+  var terms = R.lane === 'staff' ? [] : $('*').filter(function (e) { return !e.children.length && /^\d+ months$/.test(text(e)); }).map(function (e) { var c = cardOf(e); while (c && c.parentElement && cardOf(c.parentElement) === c.parentElement) c = c.parentElement; return c && { el: c, n: parseInt(text(e), 10), r: parse((text(c).match(/([\d.]+)%/) || [])[1]) / 100 }; }).filter(function (t) { return t && (!REC.fixed || REC.terms.indexOf(t.n) >= 0); });
   var reprice = function () { var a = amount(); if (!a) return; terms.forEach(function (t) { var n = leaf(t.el, /\$[\d,]+/); if (n) n.nodeValue = n.nodeValue.replace(/\$[\d,]+(\.\d+)?/, function () { var m = pmt(a, t.r, t.n); return intake ? usd(Math.ceil(m), 0) : usd(cents(m), 2); }); }); };
   var thumb = document.querySelector('[role=slider]'), slide = function () { if (!thumb) return; var lo = +thumb.getAttribute('aria-valuemin'), hi = +thumb.getAttribute('aria-valuemax'), p = Math.min(1, Math.max(0, (amount() - lo) / (hi - lo))); thumb.parentElement.style.left = 'calc(' + p * 100 + '% + ' + (0.5 - p) * 24 + 'px)'; var bar = document.querySelector('[class*="Sliderstyled__Range"]'); if (bar) bar.style.right = (1 - p) * 100 + '%'; };
   var setAmount = function (a, typing) { st.amount = a; save(); if (amt) amt.value = a ? a.toLocaleString('en-US').replace(/^/, amt.dataset.d ? '$' : '') : ''; if (a) { reprice(); slide(); } };
@@ -60,6 +62,7 @@
   var shown = REC.months, mark = function (n) { var a = terms.filter(function (t) { return t.n === shown; })[0], b = terms.filter(function (t) { return t.n === n; })[0]; if (a && b) { trade(a.el, b.el); shown = n; } };
   var picked = L.filter(function (s) { return /^(amount|loan|offer)-picked$/.test(s.name); })[0], onPicked = /-picked$/.test(R.name);
   var purposes = REC.purpose && R.lane !== 'staff' && /^(purpose|why)/.test(R.name) ? $(intake ? '[data-testid=selectable-list-item], [role=radio], label' : '[role=radio]').filter(function (e) { return /^(Vacation|Medical|Home improvement|Major purchase|Other)$/.test(text(e)); }) : [], shownP = REC.purpose, markP = function (t) { var f = function (x) { return purposes.filter(function (e) { return text(e) === x; })[0]; }; if (f(t)) { trade(f(shownP), f(t)); shownP = t; } };
+  if (REC.fixed && amt) { amt.readOnly = true; amt = null; }
   if (terms.length || amt) { if (amt && /^\$/.test(amt.value)) amt.dataset.d = 1; if (st.amount && amt && amt.value) setAmount(st.amount); if (onPicked && st.months) mark(st.months); }
   if (/^(purpose|why)-picked$/.test(R.name) && st.purpose) markP(st.purpose);
 
@@ -86,6 +89,7 @@
     var tab = link && (link.getAttribute('href').match(/\/profile\/(information|applications|offers\/loans|recommendations)/) || [])[1]; if (tab && intake) return; if (tab) return tab === 'recommendations' ? go(REC_PAGE.file) : go(D.sides['profile-' + { information: 'info', applications: 'applications', 'offers/loans': 'offers' }[tab]]); if (R.name === 'profile-applications' && t.closest('tr[aria-roledescription=button]')) return go(L[L.length - 2].file);
     if (link && /\/customer\//.test(link.getAttribute('href')) && L[idx + 1] === REC_PAGE) return forward(); if (t.closest('[role=slider], [class*="Sliderstyled"]')) return;
     var term = terms.filter(function (x) { return x.el.contains(t); })[0]; if (term) { e.preventDefault(); st.months = term.n; st.apr = term.r; save(); return onPicked ? mark(term.n) : picked && go(picked.file); }
+    var mv = moves.filter(function (x) { return x.el.contains(t); })[0]; if (mv) { if (t.closest('button, [role=button]')) { st.months = mv.n; st.apr = mv.r; save(); forward(); } return; }
     var opt = purposes.filter(function (x) { return x.contains(t); })[0]; if (opt) { st.purpose = text(opt); save(); return /^(purpose|why)$/.test(R.name) ? forward() : markP(st.purpose); }
     var nx = document.querySelector('[data-replay-next]'), zone = nx && nx.matches('input, textarea, [role=combobox]') ? nx.closest('[data-has-value]') || nx.parentElement : nx; if (t.closest('[data-replay-next]') || zone && zone.contains(t)) return forward();
     if (R.fill && t.closest('input, select, textarea, [role=combobox], [role=button], label, [class*="control"]')) return forward();
