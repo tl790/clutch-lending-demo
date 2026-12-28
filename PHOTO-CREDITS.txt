@@ -1,2 +1,3 @@
 assets/highlander.png: cut out of "21 Toyota Highlander XSE.jpg" by HJUdall, Wikimedia Commons, CC0.
 assets/honda-cr-v.png: cut out of "2023 Honda CR-V EX-L AWD, front right.jpg" by MercurySable99, Wikimedia Commons, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Changes: background removed, mirrored, resized, colors toned down. The changed picture is under the same license.
+assets/honda-accord.png: cut out of "2018 Honda Accord front 3.29.18.jpg" by Kevauto, Wikimedia Commons, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Changes: background removed, resized, license plate covered. The changed picture is under the same license.
