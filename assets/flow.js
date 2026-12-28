@@ -41,10 +41,10 @@
   // ---- Figures: everything that follows from the amount, term and rate ----
   var pmt = function (a, r, n) { r /= 12; return a * r / (1 - Math.pow(1 + r, -n)); }, cents = function (x) { return Math.round(x * 100) / 100; };
   var usd = function (x, d) { return '$' + Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }, pct = function (x) { return (x * 100).toFixed(2) + '%'; };
-  // Protection: debt protection costs so much per $1,000 a month, GAP and the service plan have one price (server/protection.mjs). In all, a month, a day.
-  var cover = function (a, n) { var o = []; [0.45, 0.9].forEach(function (k) { var m = cents(a / 1000 * k); o.push(usd(cents(m * n), 2), usd(m, 2), usd(m / 30, 2)); }); [495, 1495].forEach(function (c) { o.push(usd(cents(c / n), 2), usd(cents(c / n) / 30, 2)); }); return o; };
+  // Protection: debt protection costs so much per $1,000 a month, GAP has one price (server/protection.mjs). In all, a month, a day.
+  var cover = function (a, n) { var o = []; [0.6, 1.55, 2].forEach(function (k) { var m = cents(a / 1000 * k); o.push(usd(cents(m * n), 2), usd(m, 2), usd(m / 30, 2)); }); [599].forEach(function (c) { o.push(usd(cents(c / n), 2), usd(cents(c / n) / 30, 2)); }); return o; };
   var figures = function (a, n, r) { var p = cents(pmt(a, r, n)), up = Math.ceil(p), tot = cents(p * n), b = P.debt + P.housing - (P.paid || 0), after = b + up, yr = P.income * 12;
-    return [usd(a, 0), usd(a, 2), usd(p, 2), usd(up, 2), usd(tot, 2), usd(cents(tot - a), 2), usd(P.owed + a, 0), usd(P.unsecured + a, 0), usd(after, 0), usd(P.income - after, 0), pct(after / P.income), pct(up / P.income), pct((P.unsecured + a) / yr), n + 'mo', n + ' months', pct(r)].concat(cover(a, n), P.balance ? [usd(P.balance + a, 2), usd(P.checking + a, 2), usd(p + cents(a / 1000 * 0.45), 2)] : []); };
+    return [usd(a, 0), usd(a, 2), usd(p, 2), usd(up, 2), usd(tot, 2), usd(cents(tot - a), 2), usd(P.owed + a, 0), usd(P.unsecured + a, 0), usd(after, 0), usd(P.income - after, 0), pct(after / P.income), pct(up / P.income), pct((P.unsecured + a) / yr), n + 'mo', n + ' months', pct(r)].concat(cover(a, n), P.balance ? [usd(P.balance + a, 2), usd(P.checking + a, 2), usd(p + cents(a / 1000 * 0.6), 2)] : []); };
   var changed = REC.amount && (st.amount && st.amount !== REC.amount || st.months && st.months !== REC.months);
   var amount = function () { return st.amount || REC.amount; }, months = function () { return st.months || REC.months; }, rate = function () { return st.apr || REC.apr; };
   var addMonths = function (d, n) { var x = new Date(d.getFullYear(), d.getMonth() + n, 1), last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); x.setDate(Math.min(d.getDate(), last)); return x; };
@@ -125,6 +125,8 @@
     var nx = document.querySelector('[data-replay-next]'), zone = nx && nx.matches('input, textarea, [role=combobox]') ? nx.closest('[data-has-value]') || nx.parentElement : nx; if (t.closest('[data-replay-next]') || zone && zone.contains(t)) return forward();
     if (R.fill && t.closest('input, select, textarea, [role=combobox], [role=button], label, [class*="control"]')) return forward();
     if (link && R.lane === 'staff') { var k = tabOf(link.getAttribute('href')); if (k) return openTab(k); }
+    // Adding debt protection straight from its card takes the plan shown there, without opening the list of plans.
+    if (R.name === 'protection' && t.closest('[data-testid=PAYMENT_PROTECTION-insurance-add-to-loan]')) return go(L[L.findIndex(function (s) { return s.name === 'protection-plans'; }) + 1].file);
     var b = t.closest('button, [role=button], [role=tab], [role=menuitem]'); if (!b) return; var n = text(b), aria = b.getAttribute('aria-label') || '';
     if (/^(close|cancel|not now|no, .*)$/i.test(n || aria) || /close|^done$/i.test(aria)) return leaveDialog();
     if (/^View/.test(aria)) { var row = b; while (row !== document.body && !/\.pdf/.test(text(row))) row = row.parentElement; var at = aria + ' ' + (text(row).match(/^.*?\.pdf/) || [''])[0], pv = [[/payoff/i, 'payoff'], [/title/i, 'title'], [/sticker/i, 'sticker'], [/insurance/i, 'insurance'], [/registration/i, 'registration'], [/agreement/i, 'agreement'], [/settlement/i, 'settlement'], [/score/i, 'score'], [/application/i, 'application']].filter(function (x) { return x[0].test(at); })[0]; if (pv && D.sides['preview-' + pv[1]]) { st.ret = R.file; save(); return go(D.sides['preview-' + pv[1]]); } }
