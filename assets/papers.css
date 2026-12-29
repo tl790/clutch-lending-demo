@@ -1,0 +1,40 @@
+/* The car's documents, over the bottom right of a car loan (site/papers.js). A design of ours in the look of HAL's panel, not a product screen. */
+.papers, .papers *, .papers-view, .papers-view * { box-sizing: border-box; }
+.papers { position: fixed; right: 20px; bottom: var(--papers-bottom, 20px); z-index: 2147482000; width: 340px; max-width: calc(100vw - 32px); overflow: hidden; border-radius: 16px; background: linear-gradient(var(--rb-1d1630,rgb(29, 22, 48)) 0%, var(--rb-0f0d16,rgb(15, 13, 22)) 100%); color: rgb(243, 244, 246); font: 14px/1.4 inherit; font-family: inherit; box-shadow: 0 18px 50px rgb(16 24 40 / 35%); animation: papers-in .35s ease-out; }
+.papers button { font: inherit; color: inherit; cursor: pointer; }
+.papers-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 16px; border: 0; background: transparent; text-align: left; }
+.papers-head > span { flex: 1; min-width: 0; }
+.papers-head strong { display: block; font-size: 15px; }
+.papers-head small { display: block; color: rgb(161, 161, 170); font-size: 12.5px; }
+.papers-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--rb-7146b5,rgb(113, 70, 181)); }
+.papers-list { margin: 0; padding: 0 10px 12px; list-style: none; }
+.papers-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: 10px; background: transparent; text-align: left; }
+.papers-list button:hover, .papers-list button:focus-visible { background: rgb(255 255 255 / 9%); }
+.papers-list b { display: block; font-weight: 600; }
+.papers-list small { display: block; color: rgb(161, 161, 170); font-size: 12px; }
+.papers-list span { flex: 1; min-width: 0; }
+.papers-list em { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--rb-d8ccff,rgb(216, 204, 255)); }
+.papers-dot { flex: none; width: 20px; height: 20px; border: 2px solid rgb(255 255 255 / 22%); border-top-color: var(--rb-d8ccff,rgb(216, 204, 255)); border-radius: 50%; animation: papers-spin .8s linear infinite; }
+.papers-list [data-in] .papers-dot { display: grid; place-items: center; border: 0; background: rgb(34, 139, 84); animation: none; }
+.papers-list [data-in] .papers-dot::after { content: ""; width: 9px; height: 5px; border: solid #fff; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+.papers-list li:not([data-in]) button { opacity: .6; pointer-events: none; }
+.papers-list li:not([data-in]) em { visibility: hidden; }
+.papers[data-shut] { width: auto; border-radius: 999px; }
+.papers-note { margin: 0; padding: 10px 20px 14px; border-top: 1px solid rgb(255 255 255 / 10%); color: rgb(161, 161, 170); font-size: 12px; }
+.papers[data-shut] .papers-note, .papers[data-shut] .papers-list, .papers[data-shut] small, .papers[data-shut] .papers-icon { display: none; }
+.papers[data-shut] .papers-head { padding: 12px 18px; }
+.papers[data-shut] strong { font-size: 14px; }
+.papers-head svg.papers-turn { transition: transform .2s; }
+.papers[data-shut] svg.papers-turn { transform: rotate(180deg); }
+.papers-view { position: fixed; inset: 0; z-index: 2147483100; display: flex; flex-direction: column; background: rgb(15 13 22 / 80%); font-family: inherit; animation: papers-fade .2s; }
+.papers-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: rgb(15, 13, 22); color: #fff; }
+.papers-bar button { padding: 9px 14px; border: 0; border-radius: 999px; background: transparent; color: rgb(212, 212, 216); font: 600 14px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.papers-bar button[aria-selected=true] { background: var(--rb-7146b5,rgb(113, 70, 181)); color: #fff; }
+.papers-bar .papers-close { margin-left: auto; padding: 8px; }
+.papers-sheet { flex: 1; min-height: 0; overflow: auto; padding: 20px; }
+.papers-sheet iframe { display: block; margin: 0 auto; border: 0; background: #fff; box-shadow: 0 10px 40px rgb(0 0 0 / 45%); }
+@media (max-width: 700px) { .papers { right: 12px; } .papers-bar { padding: 10px 8px; gap: 2px; } .papers-bar button { padding: 8px 10px; font-size: 13px; } .papers-sheet { padding: 12px; } }
+@keyframes papers-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes papers-fade { from { opacity: 0; } }
+@keyframes papers-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .papers, .papers-view, .papers-dot { animation: none; } }
