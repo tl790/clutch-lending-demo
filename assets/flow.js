@@ -186,11 +186,11 @@
   document.documentElement.setAttribute('data-replay-ready', '');
 })();
 // What Clutch pulls in the background for a car loan (payoff statement, title, window sticker; no payoff when buying), in a small pop-up at the bottom right.
-// Applicants never see these; it is there for the presenter. They arrive one by one on the page about the car, then stay one click away until the application is in. Clicking one opens it. Ours, not a product screen; on a phone it starts as a pill.
+// Applicants never see these; it is there for the presenter. They arrive one by one on the page about the car ("Select new loan" online, the vehicle page in the branch) and show on that page only. Clicking one opens it. Ours, not a product screen; on a phone it starts as a pill.
 (function () {
   var D = window.DEMO, R = window.REPLAY, P = D && D.papers; if (!P || !R || !/^(desktop|phone|intake)$/.test(R.lane)) return;
-  var L = D.lanes[R.lane], names = L.map(function (s) { return s.name; }), first = P.first[R.lane], from = names.indexOf(first), at = names.indexOf(R.name), to = R.lane === 'intake' ? names.indexOf('submit') : names.length - 1;
-  if (at < from || at > to || (L[at] && L[at].menu)) return;
+  var L = D.lanes[R.lane], names = L.map(function (s) { return s.name; }), first = P.first[R.lane], from = names.indexOf(first), at = names.indexOf(R.name);
+  if (from < 0 || at < from || L[at].url !== L[from].url || L[at].menu) return;
   var KEY = 'papers:' + D.key, seen = false; try { seen = !!sessionStorage.getItem(KEY); } catch (e) { /* private mode */ }
   var el = function (h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; }, small = R.lane === 'phone' || innerWidth < 1240;
   var box = el('<section class="papers" data-replay-own="" aria-label="Vehicle documents"><button type="button" class="papers-head"><i class="papers-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 1.5h7l3.5 3.5v11.5H4zM11 1.5V5h3.5M6.5 9h5M6.5 12h5"/></svg></i><span><strong></strong><small></small></span><svg class="papers-turn" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4.5l5 5 5-5"/></svg></button><ul class="papers-list"></ul><p class="papers-note">Pulled in the background. Applicants don’t see this.</p></section>');
@@ -199,8 +199,8 @@
   P.list.forEach(function (p, i) { var li = el('<li><button type="button"><i class="papers-dot"></i><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span><em>View</em></button></li>'); li.firstChild.onclick = function (e) { e.stopPropagation(); open(i); }; box.querySelector('ul').appendChild(li); });
   var items = box.querySelectorAll('li'), arrive = function (i) { items[i].setAttribute('data-in', ''); say(); if (i === items.length - 1) try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* private mode */ } };
   head.onclick = function (e) { e.stopPropagation(); shut(!box.hasAttribute('data-shut')); };
-  // Over the bottom bar of a phone or of the branch portal, and over the button to the next lane where there is one.
-  box.style.setProperty('--papers-bottom', (R.lane === 'phone' ? 110 : R.lane === 'intake' ? 92 : 20) + (R.last ? 56 : 0) + 'px');
+  // Over the bottom bar of a phone or of the branch portal.
+  box.style.setProperty('--papers-bottom', (R.lane === 'phone' ? 110 : R.lane === 'intake' ? 92 : 20) + 'px');
   if (seen || at > from) for (var i = 0; i < items.length; i++) arrive(i); else for (var j = 0; j < items.length; j++) setTimeout(arrive, 900 * (j + 1), j);
   say(); shut(small || at > from && R.name !== first); document.body.appendChild(box);
 
