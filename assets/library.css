@@ -13,11 +13,11 @@ h3.group { font-size: 1rem; color: var(--muted); font-weight: 600; margin: 32px 
 .row .more { color: var(--muted); font-size: .9rem; }
 /* Home page */
 .band { margin: 0; background: var(--rb-7146b5,#7146B5); color: #fff; } .band > div, .look > div { max-width: 720px; margin: 0 auto; padding: 32px 16px; }
-.band-logo { display: block; height: 40px; width: auto; max-width: 240px; object-fit: contain; object-position: left center; } .band h1 { margin: 20px 0 0; font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.15; overflow-wrap: anywhere; }
+.band h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.15; overflow-wrap: anywhere; }
 .band-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; font-size: .95rem; } .band-btn { padding: 9px 18px; border-radius: 999px; background: #fff; color: #1f2937; text-decoration: none; font-weight: 600; } .band :focus-visible { outline-color: currentColor; }
-.band-logo[hidden] + h1 { margin-top: 0; } .band.pale { color: #1f2937; } .band.pale .band-logo { filter: brightness(0); }
+.band.pale { color: #1f2937; }
 .look { background: #fff; border-bottom: 1px solid var(--line); } .look > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding-top: 20px; padding-bottom: 20px; }
-.look-logo { height: 32px; width: auto; max-width: 180px; object-fit: contain; object-position: left center; }
+.look-logo { height: 40px; width: auto; max-width: 220px; object-fit: contain; object-position: left center; }
 .look-colors { display: flex; gap: 20px; margin: 0; padding: 0; list-style: none; } .look-colors li { margin: 0; font-size: .85rem; line-height: 1.35; } .look-colors b, .look-colors small { display: block; } .look-colors small { color: var(--muted); font-size: .75rem; }
 .look-colors i { display: block; width: 56px; height: 40px; margin-bottom: 6px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%); } .c-main { background: var(--rb-7146b5,#7146B5); } .c-dark { background: var(--rb-432a6d,#432A6D); } .c-light { background: var(--rb-a58bd6,#A58BD6); } .c-tint { background: var(--rb-e4daf3,#E4DAF3); }
 .look-cards img { display: block; width: 116px; height: auto; border-radius: 8px; }
