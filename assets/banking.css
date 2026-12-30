@@ -1,6 +1,10 @@
-/* The signing page (site/banking.cjs), in the frame of the application's own pages. */
-.sign-lead{max-width:560px;margin:0 0 32px;font-size:16px;line-height:1.5}.sign-h{margin:0 0 12px;font-size:16px;font-weight:700}
-.sign-facts{margin:0 0 32px;padding:8px 20px;border:2px solid #d9d9d9;border-radius:12px}.sign-facts div{display:flex;justify-content:space-between;gap:16px;padding:12px 0}.sign-facts div+div{border-top:1px solid #ececec}.sign-facts dt{color:#5c5c5c}.sign-facts dd{margin:0;font-weight:700;text-align:right}
-.sign-docs{list-style:none;margin:0 0 20px;padding:0}.sign-docs li{display:flex;align-items:center;gap:10px;padding:7px 0}.sign-docs svg{color:#1b7a34}
-.sign-name{padding:10px 16px;border:2px solid #d9d9d9;border-radius:12px}.sign-name span{display:block;font-size:12px}.sign-name i{font:italic 28px/1.3 "Snell Roundhand","Segoe Script","Brush Script MT",cursive}
-.sign-name+button{margin-top:24px}
+/* The contract (site/banking.cjs): a document signing page, outside the portal, so in no credit union's colors. */
+.ds{flex:none;width:100%;min-height:100vh;background:#e9e9ee;color:#1f1f29;font:15px/1.5 "Albert Sans",Arial,sans-serif}.ds *{box-sizing:border-box}
+.ds-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:20px;min-height:64px;padding:10px 28px;background:#fff;border-bottom:1px solid #cfcfd8}.ds-bar b{font-size:19px}.ds-bar span{flex:1;color:#4c4c5a}
+.ds-go{border:0;border-radius:4px;padding:11px 26px;background:#1f5fd6;color:#fff;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer}.ds-off{background:#e3e3e9;color:#6b6b78;font-style:normal;cursor:default}
+.ds-paper{max-width:760px;margin:24px auto;padding:36px 52px 44px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.18)}
+.ds-cu{margin:0;font-weight:700}.ds h1{margin:4px 0 2px;font-size:25px;line-height:1.25}.ds-sub{margin:0 0 18px;color:#666674;font-size:13px}.ds h2{margin:18px 0 4px;font-size:15px}.ds-paper p{margin-top:0;margin-bottom:0}.ds-paper .ds-sub{margin-bottom:18px}
+.ds-facts{margin:0;border-top:1px solid #d9d9e0}.ds-facts div{display:flex;justify-content:space-between;gap:24px;padding:7px 0;border-bottom:1px solid #d9d9e0}.ds-facts dt{color:#4c4c5a;white-space:nowrap}.ds-facts dd{margin:0;font-weight:600;text-align:right}
+.ds-line{display:grid;grid-template-columns:1.7fr 1fr;gap:28px;margin-top:22px}.ds-line>div{display:flex;flex-direction:column-reverse;justify-content:flex-start;min-height:74px}.ds-line span{padding-top:5px;border-top:1px solid #1f1f29;font-size:12px}.ds-line em{font:italic 30px/1.4 "Snell Roundhand","Segoe Script","Brush Script MT",cursive}.ds-line strong{font-weight:400;padding-bottom:5px}
+.ds-tag{align-self:flex-start;margin-bottom:6px;padding:11px 30px;border:1px solid #c99a00;border-radius:3px;background:#ffd23f;color:#1f1f29;font:700 15px/1.2 inherit;font-family:inherit;cursor:pointer}
+@media (max-width:767px){.ds-bar{flex-wrap:wrap;gap:4px 12px;padding:10px 16px}.ds-bar b{flex:1}.ds-bar span{order:3;flex:0 0 100%;font-size:13px}.ds-go{padding:9px 18px}.ds{font-size:14px}.ds-paper{margin:10px;padding:20px 18px 24px}.ds h1{font-size:21px}.ds-paper .ds-sub{margin-bottom:12px}.ds-facts div{padding:5px 0}.ds h2{margin-top:12px}.ds-line{gap:16px;margin-top:14px}.ds{padding-bottom:110px}}
