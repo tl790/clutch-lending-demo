@@ -177,7 +177,9 @@
   // A field the click landed in stays ready for typing; arriving by arrow leaves the arrows working.
   if (f && how === 'click' && !R.fill) { f.focus({ preventScroll: true }); if (f === amt && f.select) f.select(); }
   setTimeout(function () { ready = true; }, 50);
-  var pill = R.last && viewLane ? [D.lanes.hal ? 'See HAL collect the documents →' : 'See it in the branch portal →', after()] : R.lane === 'staff' && (L[idx + 1] === REC_PAGE || R.name === 'letter') ? ['See recommendations for ' + D.first + ' →', REC_PAGE.file] : null;
+  var pill = R.last && viewLane ? [D.lanes.hal ? 'See HAL collect the documents →' : 'See it in the branch portal →', after()] : R.lane === 'staff' && (L[idx + 1] === REC_PAGE || R.name === 'letter') ? ['See recommendations for ' + D.first + ' →', REC_PAGE.file]
+    // Staff wait for the member here, and a branch application ends here: nothing on the page itself leads on.
+    : R.lane === 'staff' && R.name === 'docs-sent' && L[idx + 1] ? ['See ' + D.first + ' sign in DocuSign →', L[idx + 1].file] : intake && !L[idx + 1] && !document.querySelector('[data-replay-next]') ? [D.lanes.hal ? 'See HAL collect the documents →' : 'Open the application →', after()] : null;
   if (pill) { var c = document.createElement('button'); c.type = 'button'; c.setAttribute('data-replay-own', ''); c.setAttribute('data-replay-handoff', ''); c.textContent = pill[0]; c.style.cssText = 'position:fixed;right:20px;bottom:' + (R.lane === 'phone' ? 110 : R.lane === 'staff' ? 92 : 20) + 'px;z-index:2147483000;pointer-events:auto;padding:12px 18px;border:0;border-radius:999px;background:#1f2937;color:#fff;font:600 14px/1.2 system-ui,sans-serif;box-shadow:0 6px 20px rgb(16 24 40 / 25%);cursor:pointer'; c.onclick = function () { go(pill[1], 'arrow'); }; document.body.appendChild(c); }
   var auto = me && me.auto; if (auto) setTimeout(function () { forward(); }, auto);
   var nxt = !side && L[idx + 1]; if (nxt) { var pre = document.createElement('link'); pre.rel = 'prefetch'; pre.href = nxt.file; document.head.appendChild(pre); }
