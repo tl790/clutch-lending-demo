@@ -20,7 +20,11 @@
 })();
 // Runs every frozen screen: buttons, tabs, typed amounts, chosen terms, dates and keys. No server calls.
 (function () {
-  var D = window.DEMO, R = window.REPLAY, P = D.person, REC = D.rec, L = D.lanes[R.lane], KEY = 'lending-' + D.key;
+  var D = window.DEMO, R = window.REPLAY, KEY = 'lending-' + D.key;
+  // HAL collects papers for online applications only. A loan staff started has its own staff side, where they collect the papers at the desk (D.branch): it takes the place of the other one, and HAL is gone.
+  var desk = D.branch && (function () { if (R.branch || R.lane === 'intake') return true; if (!/^(desktop|phone)$/.test(R.lane) || R.name === D.lanes[R.lane][0].name) return false; try { return (JSON.parse(sessionStorage.getItem(KEY)) || {}).born === 'staff'; } catch (e) { return false; } })();
+  if (desk) { D.lanes.staff = D.branch.lane; D.sides = D.branch.sides; D.day.staff = D.branch.day; D.minute.staff = D.branch.minute; delete D.lanes.hal; }
+  var P = D.person, REC = D.rec, L = D.lanes[R.lane];
   var top = null; try { if (window.parent !== window && window.parent.REPLAY_SCREEN) top = window.parent; } catch (e) { /* other origin */ }
   var load = function () { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   var st = load(); st.f = st.f || {}; st.pos = st.pos || {}; st.t0 = st.t0 || Date.now();
@@ -29,9 +33,9 @@
   var $ = function (q, r) { return Array.prototype.slice.call((r || document).querySelectorAll(q)); }, text = function (e) { return (e.textContent || '').replace(/\s+/g, ' ').trim(); };
   var how = st.how; st.how = ''; var leaving = false;
   var go = function (file, by) { if (!file || leaving) return; leaving = true; st.how = by || 'click'; st.from = R.url; st.y = window.scrollY; save(); location.href = new URL(file, location.href).href; };
-  var STAFF = '../staff/', online = function () { var v = st.view || 'desktop'; if (top && top.REPLAY_VIEW) v = top.REPLAY_VIEW(); return '../' + v + '/'; };
+  var STAFF = desk ? '../branch/' : '../staff/', online = function () { var v = st.view || 'desktop'; if (top && top.REPLAY_VIEW) v = top.REPLAY_VIEW(); return '../' + v + '/'; };
   // Where the application began: online, or in the branch portal by staff (the intake lane). Set on the first screen, kept to the end.
-  var INTAKE = '../intake/', intake = R.lane === 'intake'; if (intake) st.born = 'staff'; else if (/^(desktop|phone)$/.test(R.lane) && (idx === 0 || !st.born)) st.born = 'online'; var byStaff = st.born === 'staff' && !!D.lanes.intake; if (R.lane === 'staff' || R.name === 'sent') st.sent = 1; if (idx === 0 && /^(intake|desktop|phone)$/.test(R.lane)) { st.sent = 0; st.last = null; } if (!/^(desktop|phone)$/.test(R.lane)) st.last = '../' + location.pathname.split('/').slice(-2).join('/');
+  var INTAKE = '../intake/', intake = R.lane === 'intake'; if (intake) st.born = 'staff'; else if (R.branch) st.born = 'staff'; else if (/^(desktop|phone)$/.test(R.lane) && (idx === 0 || !st.born) || D.branch && !desk) st.born = 'online'; var byStaff = st.born === 'staff' && !!D.lanes.intake; if (R.lane === 'staff' || R.name === 'sent') st.sent = 1; if (idx === 0 && /^(intake|desktop|phone)$/.test(R.lane)) { st.sent = 0; st.last = null; } if (!/^(desktop|phone)$/.test(R.lane)) st.last = '../' + location.pathname.split('/').slice(-2).join('/');
   var OPENED = D.lanes.staff.filter(function (s) { return s.name === 'opened'; })[0] || D.lanes.staff[0];
   // The order of the lanes: online application or staff intake, HAL (where it collects documents), branch portal.
   var HAL = '../hal/', viewLane = /^(desktop|phone)$/.test(R.lane), REC_PAGE = D.lanes.staff[D.lanes.staff.length - 1], after = function () { return (viewLane || intake) && D.lanes.hal ? HAL + D.lanes.hal[0].file : STAFF + (byStaff ? OPENED : D.lanes.staff[0]).file; };
@@ -44,7 +48,7 @@
   // Protection: payment protection costs so much per $1,000 a month, GAP and mechanical breakdown have one price each (server/protection.mjs). In all, a month, a day.
   var cover = function (a, n) { var o = []; [0.48, 0.81, 1.89].forEach(function (k) { var m = cents(a / 1000 * k); o.push(usd(cents(m * n), 2), usd(m, 2), usd(m / 30, 2)); }); [599, 649, 2070, 1850, 1640].forEach(function (c) { o.push(usd(cents(c / n), 2), usd(cents(c / n) / 30, 2)); }); return o; };
   var figures = function (a, n, r) { var p = cents(pmt(a, r, n)), up = Math.ceil(p), tot = cents(p * n), b = P.debt + P.housing - (P.paid || 0), after = b + up, yr = P.income * 12, own = cents(({ gap: 599, 'mbp-easy': 2070 }[D.protect] || 0) / n) || cents(a / 1000 * ({ 'life': 0.48, 'life-disability': 0.81, 'life-disability-job': 1.89 }[D.protect] || 0));
-    return [usd(a, 0), usd(a, 2), usd(p, 2), usd(up, 2), usd(tot, 2), usd(cents(tot - a), 2), usd(P.owed + a, 0), usd(P.unsecured + a, 0), usd(after, 0), usd(P.income - after, 0), pct(after / P.income), pct(up / P.income), pct((P.unsecured + a) / yr), n + 'mo', n + ' months', pct(r), usd(up * n, 2), usd(up * n - a, 2)].concat(cover(a, n), P.balance ? [usd(P.balance + a, 2), usd(P.checking + a, 2), usd(p + own, 2), usd(up + own, 2)] : []); };
+    return [usd(a, 0), usd(a, 2), usd(p, 2), usd(up, 2), usd(tot, 2), usd(cents(tot - a), 2), usd(P.owed + a, 0), usd(P.unsecured + a, 0), usd(after, 0), usd(P.income - after, 0), pct(after / P.income), pct(up / P.income), pct((P.unsecured + a) / yr), n + 'mo', n + ' months', pct(r), usd(up * n, 2), usd(up * n - a, 2), /* the income that still works, in the note on what to check (server/reasons.mjs) */usd(Math.ceil(after / 0.5), 0)].concat(cover(a, n), P.balance ? [usd(P.balance + a, 2), usd(P.checking + a, 2), usd(p + own, 2), usd(up + own, 2)] : []); };
   var changed = REC.amount && (st.amount && st.amount !== REC.amount || st.months && st.months !== REC.months);
   var amount = function () { return st.amount || REC.amount; }, months = function () { return st.months || REC.months; }, rate = function () { return st.apr || REC.apr; };
   var addMonths = function (d, n) { var x = new Date(d.getFullYear(), d.getMonth() + n, 1), last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); x.setDate(Math.min(d.getDate(), last)); return x; };
@@ -186,7 +190,7 @@
   if (viewLane) st.view = R.lane; save();
   // The upload pages shown inside HAL's phone carry the recording's dates: move them like everything else.
   $('.hal-page iframe').forEach(function (e) { var fix = function () { try { var w = e.contentDocument.createTreeWalker(e.contentDocument.body, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) if (/\d/.test(n.nodeValue)) { var v = dates(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } } catch (x) { /* opened from disk */ } }; if (e.contentDocument && e.contentDocument.readyState === 'complete' && e.contentDocument.URL !== 'about:blank') fix(); else e.addEventListener('load', fix); });
-  if (top) top.REPLAY_SCREEN({ story: !viewLane, variant: R.lane, file: viewLane ? R.file : '../' + R.lane + '/' + R.file, index: idx, count: L.length, title: document.title, name: R.name, next: side || !!nxt || R.lane !== 'staff' });
+  if (top) top.REPLAY_SCREEN({ story: !viewLane, variant: R.lane, file: viewLane ? R.file : (R.lane === 'staff' ? STAFF : '../' + R.lane + '/') + R.file, index: idx, count: L.length, title: document.title, name: R.name, next: side || !!nxt || R.lane !== 'staff' });
   document.documentElement.setAttribute('data-replay-ready', '');
 })();
 // What Clutch pulls in the background for a car loan (payoff statement, title, window sticker; no payoff when buying), in a small pop-up at the bottom right.
